@@ -1,0 +1,103 @@
+# The Rao household - test data only, never shown on screen.
+# Source: the Rao fixture in version 2, corrected.
+#
+# Correction (Milestone 0): version 2 stored these amounts as numbers ten
+# times too large. It effectively used 1 rupee = 1000 paise in the fixture,
+# while 1 rupee = 100 paise. The rupee figures in the comments below are
+# the source of truth - they are realistic (a Bengaluru flat at
+# Rs. 2,20,00,000, not Rs. 22,00,00,000) and they add up exactly to the
+# known assets total of Rs. 10,11,00,000. Do not copy version 2's numbers
+# without checking them against this file.
+#
+# Liabilities: only the original loan amounts are listed here. What the
+# household still owes is a derived figure that needs the loan maths
+# ported and checked first, so it is not asserted anywhere yet.
+household:
+  label: Rao Family
+  as_of: "2026-08-31" # Quoted on purpose: an unquoted date makes YAML load it as a Date, which Rails' safe loader rejects.
+holdings:
+  - id: h-re-whitefield
+    label: Flat · Whitefield, Bengaluru
+    kind: real_estate
+    value_paise: 2200000000 # Rs. 2,20,00,000
+  - id: h-re-pune-ananya
+    label: Flat · Baner, Pune (Ananya 50%)
+    kind: real_estate
+    value_paise: 1060000000 # Rs. 1,06,00,000
+  - id: h-re-pune-manoj
+    label: Flat · Baner, Pune (Manoj 50%)
+    kind: real_estate
+    value_paise: 1060000000 # Rs. 1,06,00,000
+  - id: h-eq-ananya-1
+    label: Direct equity - Ananya (demat)
+    kind: equity
+    value_paise: 850000000 # Rs. 85,00,000
+  - id: h-eq-manoj-1
+    label: Direct equity - Manoj (demat)
+    kind: equity
+    value_paise: 710000000 # Rs. 71,00,000
+  - id: h-eq-vasant-1
+    label: Direct equity - Vasant (demat)
+    kind: equity
+    value_paise: 420000000 # Rs. 42,00,000
+  - id: h-eq-nirmala-1
+    label: Direct equity - Nirmala
+    kind: equity
+    value_paise: 280000000 # Rs. 28,00,000
+  - id: h-eq-children
+    label: Children equity (guardian folios)
+    kind: equity
+    value_paise: 50000000 # Rs. 5,00,000
+  - id: h-funds-ananya
+    label: Mutual funds - Ananya folios
+    kind: funds
+    value_paise: 750000000 # Rs. 75,00,000
+  - id: h-funds-vasant
+    label: Mutual funds - Vasant folios
+    kind: funds
+    value_paise: 850000000 # Rs. 85,00,000
+  - id: h-gold-ananya
+    label: Physical gold - Ananya
+    kind: gold
+    value_paise: 680000000 # Rs. 68,00,000
+  - id: h-gold-joint
+    label: Physical gold - joint (Ananya 50%)
+    kind: gold
+    value_paise: 340000000 # Rs. 34,00,000
+  - id: h-gold-joint-manoj
+    label: Physical gold - joint (Manoj 50%)
+    kind: gold
+    value_paise: 340000000 # Rs. 34,00,000
+  - id: h-cash-ananya-sb
+    label: Savings account - SBI
+    kind: cash
+    value_paise: 120000000 # Rs. 12,00,000
+  - id: h-cash-manoj-fd
+    label: Fixed deposit - HDFC
+    kind: cash
+    value_paise: 96000000 # Rs. 9,60,000
+  - id: h-cash-vasant-scss
+    label: SCSS - Vasant
+    kind: cash
+    value_paise: 120000000 # Rs. 12,00,000
+  - id: h-crypto-manoj
+    label: Cryptocurrency - Manoj
+    kind: crypto
+    value_paise: 184000000 # Rs. 18,40,000
+liabilities:
+  - id: l-hl-whitefield
+    label: Home loan · Whitefield, Bengaluru
+    lender: SBI
+    original_principal_paise: 1211131100 # Rs. 1,21,11,311
+  - id: l-hl-pune
+    label: Home loan · Pune (joint)
+    lender: HDFC
+    original_principal_paise: 1561749100 # Rs. 1,56,17,491
+  - id: l-personal-manoj
+    label: Personal loan - Manoj
+    lender: Bajaj Finance
+    original_principal_paise: 837068700 # Rs. 83,70,687
+  - id: l-od-bajaj
+    label: Overdraft · Bajaj Finance
+    lender: Bajaj Finance
+    original_principal_paise: 500000000 # Rs. 50,00,000

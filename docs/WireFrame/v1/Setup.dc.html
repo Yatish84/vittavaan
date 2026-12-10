@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F7F5F0;-webkit-font-smoothing:antialiased}
+  a{color:#1A3A26;text-decoration:none}
+  a:hover{color:#7E6329}
+</style>
+<script src="./profile-store.js"></script>
+</helmet>
+
+<div style="min-height:100vh;box-sizing:border-box;background:#F7F5F0;font-family:'Manrope',system-ui,sans-serif;color:#282A2E;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:28px 44px">
+    <img src="brand/lockup-primary.svg" alt="Vittavaan" style="height:26px;display:block">
+    <a href="Net worth.dc.html" style="font-size:13px;font-weight:600;color:#6B7075">Go to my ledger →</a>
+  </header>
+
+  <main style="flex:1;display:flex;justify-content:center;padding:30px 44px 60px">
+    <div style="max-width:760px;width:100%">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">Getting set up · {{ doneCount }} of 5</div>
+      <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:40px;line-height:1.12;color:#1A3A26;margin:14px 0 0">Do these in any order. Come back whenever you like.</h1>
+      <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:14px 0 0;max-width:64ch">Only two things wait on something else: nothing is saved until you register, and nothing is linked until you've verified it's you. Everything else is up to you.</p>
+
+      <div style="display:flex;height:4px;border-radius:2px;background:#E8E5DD;overflow:hidden;margin-top:26px"><span style="width:{{ barW }};background:#1A3A26"></span></div>
+
+      <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+          <div style="display:flex;align-items:flex-start;gap:18px;background:#FCFCFC;border:1px solid #E8E5DD;border-left:3px solid {{ s.edge }};border-radius:10px;padding:18px 22px">
+            <span style="flex:none;width:26px;height:26px;border-radius:50%;background:{{ s.dotBg }};color:{{ s.dotFg }};border:1.5px solid {{ s.dotBd }};box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">{{ s.mark }}</span>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+                <span style="font-size:16px;font-weight:700">{{ s.title }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:{{ s.stateColor }}">{{ s.state }}</span>
+              </div>
+              <div style="font-size:13px;line-height:1.55;color:#4A4E52;margin-top:5px">{{ s.detail }}</div>
+              <div style="font-size:12px;line-height:1.5;color:#6B7075;margin-top:6px">{{ s.gate }}</div>
+            </div>
+            <a href="{{ s.href }}" style="flex:none;align-self:center;padding:10px 16px;border:1px solid {{ s.btnBd }};background:{{ s.btnBg }};color:{{ s.btnFg }};border-radius:8px;font-size:13px;font-weight:600">{{ s.cta }}</a>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top:26px;padding:18px 22px;background:#FCFCFC;border:1px solid #E8E5DD;border-radius:10px">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#7E6329">How your figures are counted</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:12px">
+          <sc-for list="{{ levels }}" as="l" hint-placeholder-count="4">
+            <div><div style="font-size:13.5px;font-weight:700">{{ l.name }}</div><div style="font-size:12px;line-height:1.5;color:#6B7075;margin-top:4px">{{ l.note }}</div></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { p: null };
+  componentDidMount() { const S = window.VittavaanProfile; if (S) { this.setState({ p: S.get() }); this._u = S.subscribe(p => this.setState({ p })); } }
+  componentWillUnmount() { if (this._u) this._u(); }
+  renderVals() {
+    const p = this.state.p || {}, a = p.account || {}, k = p.kyc || {};
+    const reg = !!(a.emailVerified || a.phoneVerified);
+    const kyc = reg ? (k.state || "not_started") : "not_started";
+    const answered = [p.name, p.yob, (p.places || []).length, (p.deps || []).length, p.preset, (p.goals || []).length || p.unsure].filter(Boolean).length;
+    const KYC = { not_started: "Not started", in_progress: "In progress", name_mismatch: "Needs you", failed: "Didn't go through", verified: "Verified" };
+    const rows = [
+      { title: "Register", done: reg, href: "Register.dc.html",
+        state: reg ? "Done" : "Start here", detail: reg ? "Signed in with " + [a.emailVerified && "email", a.phoneVerified && "phone"].filter(Boolean).join(" and ") + "." : "An email or a phone number, confirmed with a code.",
+        gate: "Needs nothing. Everything else is kept only once this is done.", cta: reg ? "Change" : "Register" },
+      { title: "Tell us about you", done: answered > 0, href: "Onboarding.dc.html",
+        state: answered ? answered + " of 6 answered" : "Optional", detail: answered ? "Your profile feeds Planning and Investor profile." : "Places, how you'd like your money to behave, and what it's for. Every question can be skipped.",
+        gate: reg ? "Open any time." : "Available now; your answers are kept once you register.", cta: answered ? "Review" : "Begin" },
+      { title: "Verify it's you", done: kyc === "verified", href: "KYC.dc.html",
+        state: reg ? (KYC[kyc] || "Not started") : "Waiting on registration", detail: kyc === "verified" ? "Linking, document matching and sharing are open." : "PAN, and an Aadhaar OTP or a short video call.",
+        gate: reg ? "Needed before linking accounts, matching documents or sharing with anyone. Never needed for your profile or typing in what you own." : "Needs registration first.", cta: kyc === "verified" ? "View" : (kyc === "not_started" ? "Start" : "Continue") },
+      { title: "Add what you own or owe", done: false, href: "Connections.dc.html",
+        state: kyc === "verified" ? "Ready to link" : "By hand for now", detail: "We show what the system sees, or what your document says, of what you claim to have, verified or unverified. This is you and your reflection.",
+        gate: "Linked and documented figures need verification. Claims never do.", cta: "Open" },
+      { title: "Your first honest look", done: false, href: "Net worth.dc.html",
+        state: "Whenever you like", detail: "Your net worth, with how much of it is verified stated beside it.",
+        gate: "Appears as soon as there's one holding, however it arrived.", cta: "Look" }
+    ];
+    const doneCount = rows.filter(r => r.done).length;
+    return {
+      doneCount, barW: (doneCount / 5 * 100) + "%",
+      steps: rows.map((r, i) => ({ title: r.title, state: r.state, detail: r.detail, gate: r.gate, href: r.href, cta: r.cta,
+        mark: r.done ? "✓" : String(i + 1),
+        dotBg: r.done ? "#1A3A26" : "#FCFCFC", dotFg: r.done ? "#F7F5F0" : "#6B7075", dotBd: r.done ? "#1A3A26" : "#C3C0B8",
+        edge: r.done ? "#8FB39A" : (kyc === "name_mismatch" && i === 2 ? "#8F6414" : "#E8E5DD"),
+        stateColor: r.done ? "#2E7D4F" : (kyc === "failed" && i === 2 ? "#B4432E" : "#6B7075"),
+        btnBg: r.done ? "#FCFCFC" : "#1A3A26", btnFg: r.done ? "#1A3A26" : "#F7F5F0", btnBd: "#1A3A26" })),
+      levels: [
+        { name: "Linked", note: "Pulled from the institution through the account aggregator." },
+        { name: "Documented", note: "A document matched to your verified name and PAN." },
+        { name: "Claim, verified", note: "Your word, confirmed by an independent record." },
+        { name: "Claim, unverified", note: "Your word alone. Counted, and labelled." }
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

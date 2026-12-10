@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F7F5F0;-webkit-font-smoothing:antialiased}
+  a{color:#1A3A26;text-decoration:none}
+  a:hover{color:#7E6329}
+  input::placeholder{color:#767A7E}
+</style>
+<script src="./profile-store.js"></script>
+</helmet>
+
+<div style="min-height:100vh;box-sizing:border-box;background:#F7F5F0;font-family:'Manrope',system-ui,sans-serif;color:#282A2E;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:28px 44px">
+    <img src="brand/lockup-primary.svg" alt="Vittavaan" style="height:26px;display:block">
+    <a href="Setup.dc.html" style="font-size:13px;font-weight:600;color:#6B7075">Setup checklist</a>
+  </header>
+
+  <main style="flex:1;display:flex;justify-content:center;padding:30px 44px 60px">
+    <div style="max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start">
+      <div>
+
+        <sc-if value="{{ blockedNoAccount }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:18px 20px;background:#FCFCFC;border:1px solid #E8E5DD;border-left:3px solid #8F6414;border-radius:8px;margin-bottom:24px;font-size:14px;line-height:1.55">KYC needs an account to be attached to. <a href="Register.dc.html" style="font-weight:700">Register first</a> — it takes a minute.</div>
+        </sc-if>
+
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">Verify it's you · {{ stateTag }}</div>
+        <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:38px;line-height:1.15;color:#1A3A26;margin:14px 0 0">{{ title }}</h1>
+        <p style="font-size:15px;line-height:1.65;color:#4A4E52;margin:14px 0 0;max-width:62ch">{{ sub }}</p>
+
+        <sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="background:#FCFCFC;border:1px solid #E8E5DD;border-radius:10px;padding:20px 22px">
+            <div style="display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:700">1 · PAN</span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:{{ panColor }}">{{ panState }}</span></div>
+            <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;margin-top:12px">
+              <input value="{{ pan }}" onChange="{{ onPan }}" placeholder="ABCDE1234F" style="box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FFFFFF;font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.08em;color:#282A2E;outline:none">
+              <input value="{{ fullName }}" onChange="{{ onName }}" placeholder="Name exactly as on your PAN" style="box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FFFFFF;font-family:inherit;font-size:15px;color:#282A2E;outline:none">
+            </div>
+            <div style="font-size:12px;color:#B4432E;margin-top:8px">{{ panError }}</div>
+          </div>
+
+          <div style="background:#FCFCFC;border:1px solid #E8E5DD;border-radius:10px;padding:20px 22px">
+            <div style="display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:700">2 · Identity check</span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#6B7075">Choose one</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+              <sc-for list="{{ methods }}" as="m" hint-placeholder-count="2">
+                <div onClick="{{ m.pick }}" style="padding:14px 16px;border:1px solid {{ m.bd }};background:{{ m.bg }};border-radius:8px;cursor:pointer">
+                  <div style="font-size:14px;font-weight:700;color:{{ m.fg }}">{{ m.label }}</div>
+                  <div style="font-size:12px;line-height:1.5;color:{{ m.sub }};margin-top:4px">{{ m.note }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ isAadhaar }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <input value="{{ aadhaar }}" onChange="{{ onAadhaar }}" placeholder="12-digit Aadhaar number" inputmode="numeric" style="width:220px;box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FFFFFF;font-family:'IBM Plex Mono',monospace;font-size:14px;color:#282A2E;outline:none">
+              <input value="{{ otp }}" onChange="{{ onOtp }}" placeholder="OTP" inputmode="numeric" style="width:110px;box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FFFFFF;font-family:'IBM Plex Mono',monospace;font-size:14px;color:#282A2E;outline:none">
+              <span style="align-self:center;font-size:11.5px;color:#6B7075">Prototype: any 6-digit OTP.</span>
+            </div>
+            </sc-if>
+            <sc-if value="{{ isVideo }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:14px;font-size:13px;line-height:1.55;color:#4A4E52">A short call with a verification officer, who sees your PAN card and your face. Used when Aadhaar isn't linked to a working phone, or you'd rather not use it.</div>
+            </sc-if>
+            <div style="font-size:12px;color:#B4432E;margin-top:8px">{{ idError }}</div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center">
+            <div onClick="{{ submit }}" style="padding:14px 28px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">{{ submitLabel }}</div>
+            <a href="Setup.dc.html" style="padding:14px 18px;font-size:13.5px;font-weight:600;color:#6B7075">Not now</a>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ isMismatch }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:26px;background:#FCFCFC;border:1px solid #E8E5DD;border-left:3px solid #8F6414;border-radius:10px;padding:20px 22px">
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0EDE6;font-size:14px"><span style="color:#6B7075">On your PAN</span><span style="font-weight:700">{{ panName }}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px"><span style="color:#6B7075">Returned by the identity check</span><span style="font-weight:700">{{ idName }}</span></div>
+          <p style="font-size:13px;line-height:1.6;color:#4A4E52;margin:12px 0 0">Small differences — an initial, a married name, a spelling — are common. We won't guess which is right. If both are you, confirm it and we'll record both spellings so your documents can still be matched.</p>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <div onClick="{{ confirmBoth }}" style="padding:12px 20px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer">Both are me — confirm</div>
+            <div onClick="{{ retry }}" style="padding:12px 18px;border:1px solid #E8E5DD;background:#FFFFFF;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer">Correct my details</div>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ isFailed }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap">
+          <div onClick="{{ retry }}" style="padding:13px 24px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Try again</div>
+          <div onClick="{{ tryVideo }}" style="padding:13px 20px;border:1px solid #E8E5DD;background:#FCFCFC;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Use video KYC instead</div>
+          <a href="Connections.dc.html" style="padding:13px 18px;font-size:13.5px;font-weight:600;color:#6B7075">Add holdings by hand meanwhile</a>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ isVerified }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:26px">
+          <div style="background:#FCFCFC;border:1px solid #8FB39A;border-radius:10px;padding:6px 22px">
+            <sc-for list="{{ unlocked }}" as="u" hint-placeholder-count="5">
+              <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F0EDE6;font-size:13.5px"><span style="flex:none;color:#2E7D4F;font-weight:800">✓</span><span>{{ u }}</span></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+            <a href="Connections.dc.html" style="padding:14px 26px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600">Link my accounts</a>
+            <a href="Setup.dc.html" style="padding:14px 22px;border:1px solid #E8E5DD;background:#FCFCFC;border-radius:8px;font-size:14px;font-weight:600;color:#4A4E52">Back to the checklist</a>
+            <div onClick="{{ reset }}" style="padding:14px 16px;font-size:12.5px;font-weight:600;color:#6B7075;cursor:pointer">Reset (prototype)</div>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;position:sticky;top:20px">
+        <div style="background:#0E2116;color:#F7F5F0;border-radius:12px;padding:22px 24px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#C7A664">Why this comes before linking</div>
+          <p style="font-size:13.5px;line-height:1.65;color:rgba(247,245,240,.86);margin:10px 0 0">Linking a bank, or proving a sale deed is yours, means matching it to you. KYC is what we match against.</p>
+          <div style="font-size:12px;letter-spacing:.02em;color:rgba(247,245,240,.55);margin-top:16px">Needs KYC</div>
+          <div style="font-size:13px;line-height:1.7;color:rgba(247,245,240,.86);margin-top:4px">Linking accounts · matching documents · credit-bureau and land-record checks · granting anyone access · credit and marketplace</div>
+          <div style="font-size:12px;color:rgba(247,245,240,.55);margin-top:14px">Never needs KYC</div>
+          <div style="font-size:13px;line-height:1.7;color:rgba(247,245,240,.86);margin-top:4px">Your profile and goals · typing in what you own · seeing your net worth</div>
+        </div>
+        <div style="background:#FCFCFC;border:1px solid #E8E5DD;border-radius:12px;padding:18px 22px;font-size:12.5px;line-height:1.6;color:#4A4E52">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#7E6329;margin-bottom:8px">What we keep</div>
+          The result, the name as verified, and your PAN in masked form. Not your Aadhaar number and not a copy of your card, beyond what regulation requires the verifying agency to hold.
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;kycOutcome&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Pass&quot;,&quot;Name mismatch&quot;,&quot;Fail&quot;],&quot;default&quot;:&quot;Pass&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const maskPan = p => p.slice(0, 2) + "•••••" + p.slice(-3);
+
+class Component extends DCLogic {
+  state = { kyc: "not_started", pan: "", fullName: "", method: "aadhaar", aadhaar: "", otp: "", panError: "", idError: "", reason: "", registered: true };
+
+  componentDidMount() {
+    const S = window.VittavaanProfile; if (!S) return;
+    const p = S.get(), k = p.kyc || {};
+    const reg = S.isRegistered();
+    this.setState({ kyc: reg ? (k.state || "not_started") : "not_started", fullName: k.name || p.name || "", reason: k.reason || "", registered: reg });
+    this._u = S.subscribe(() => this.setState({ registered: S.isRegistered() }));
+  }
+  componentWillUnmount() { if (this._u) this._u(); }
+  persist(patch) {
+    if (!this.state.registered) return;
+    this.setState(patch, () => {
+      const S = window.VittavaanProfile; if (!S) return;
+      const st = this.state;
+      S.set({ kyc: { state: st.kyc, name: st.fullName, panMasked: st.pan ? maskPan(st.pan) : "", reason: st.reason,
+        verifiedAt: st.kyc === "verified" ? new Date().toISOString() : null } });
+    });
+  }
+
+  renderVals() {
+    const s = this.state, v = {};
+    const outcome = this.props.kycOutcome ?? "Pass";
+    v.blockedNoAccount = !s.registered;
+    const TXT = {
+      not_started: ["Not started", "One check unlocks linking.", "Your PAN, and either an Aadhaar OTP or a short video call. About three minutes. You can stop and come back."],
+      in_progress: ["In progress", "Finishing your check.", "Your details are being matched."],
+      name_mismatch: ["Needs you", "Two spellings of your name.", "Your PAN and the identity check returned slightly different names. Tell us which is right before we match anything to you."],
+      failed: ["Didn't go through", "We couldn't complete the check.", s.reason],
+      verified: ["Verified", "You're verified.", "Everything that depends on knowing it's you is now open. Nothing has been linked yet — that's still your choice."]
+    };
+    const t = TXT[s.kyc] || TXT.not_started;
+    v.stateTag = t[0]; v.title = t[1]; v.sub = t[2];
+    v.showForm = s.registered && (s.kyc === "not_started" || s.kyc === "in_progress");
+    v.isMismatch = s.kyc === "name_mismatch";
+    v.isFailed = s.kyc === "failed";
+    v.isVerified = s.kyc === "verified";
+
+    v.pan = s.pan; v.fullName = s.fullName;
+    v.onPan = e => this.setState({ pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10), panError: "" });
+    v.onName = e => this.setState({ fullName: e.target.value, panError: "" });
+    const panOk = PAN_RE.test(s.pan);
+    v.panState = panOk ? "Format looks right" : "Required";
+    v.panColor = panOk ? "#2E7D4F" : "#6B7075";
+    v.panError = s.panError;
+    v.methods = [
+      { k: "aadhaar", label: "Aadhaar OTP", note: "A code to the phone linked to your Aadhaar. Fastest." },
+      { k: "video", label: "Video KYC", note: "A short call with an officer. Works without Aadhaar." }
+    ].map(m => { const on = s.method === m.k; return Object.assign(m, {
+      pick: () => this.setState({ method: m.k, idError: "" }),
+      bd: on ? "#1A3A26" : "#E8E5DD", bg: on ? "#1A3A26" : "#FFFFFF", fg: on ? "#F7F5F0" : "#282A2E", sub: on ? "rgba(247,245,240,.72)" : "#6B7075" }); });
+    v.isAadhaar = s.method === "aadhaar"; v.isVideo = s.method === "video";
+    v.aadhaar = s.aadhaar; v.otp = s.otp;
+    v.onAadhaar = e => this.setState({ aadhaar: e.target.value.replace(/\D/g, "").slice(0, 12), idError: "" });
+    v.onOtp = e => this.setState({ otp: e.target.value.replace(/\D/g, "").slice(0, 6), idError: "" });
+    v.idError = s.idError;
+    v.submitLabel = s.method === "video" ? "Book the call" : "Verify";
+    v.submit = () => {
+      if (!s.registered) return this.setState({ panError: "Register first — KYC needs an account to attach to." });
+      if (!panOk || !s.fullName.trim()) return this.setState({ panError: !panOk ? "A PAN is five letters, four digits, then a letter." : "Add your name as it appears on your PAN." });
+      if (s.method === "aadhaar" && (s.aadhaar.length !== 12 || s.otp.length !== 6)) return this.setState({ idError: "Enter your 12-digit Aadhaar number and the 6-digit OTP." });
+      if (outcome === "Name mismatch") return this.persist({ kyc: "name_mismatch", aadhaar: "", otp: "" });
+      if (outcome === "Fail") return this.persist({ kyc: "failed", reason: "The identity service didn't respond in time. Nothing was stored, and you can try again now or use video KYC.", aadhaar: "", otp: "" });
+      this.persist({ kyc: "verified", reason: "", aadhaar: "", otp: "" });
+    };
+    v.panName = s.fullName.toUpperCase();
+    v.idName = s.fullName ? s.fullName.split(" ")[0].charAt(0).toUpperCase() + ". " + s.fullName.split(" ").slice(1).join(" ").toUpperCase() : "";
+    v.confirmBoth = () => this.persist({ kyc: "verified" });
+    v.retry = () => this.persist({ kyc: "not_started", reason: "" });
+    v.tryVideo = () => this.persist({ kyc: "not_started", method: "video", reason: "" });
+    v.reset = () => this.persist({ kyc: "not_started", pan: "", reason: "" });
+    v.unlocked = ["Link bank, demat and fund accounts through the account aggregator", "Upload or fetch documents and have them matched to you",
+      "Let Vittavaan confirm claims against your credit report and land records", "Grant a family member or adviser a view of your figures", "Credit and marketplace"];
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F7F5F0;-webkit-font-smoothing:antialiased}
+  a{color:#1A3A26;text-decoration:none}
+  a:hover{color:#7E6329}
+  input::placeholder{color:#767A7E}
+</style>
+<script src="./profile-store.js"></script>
+</helmet>
+
+<div style="min-height:100vh;box-sizing:border-box;background:#F7F5F0;font-family:'Manrope',system-ui,sans-serif;color:#282A2E;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:28px 44px">
+    <img src="brand/lockup-primary.svg" alt="Vittavaan" style="height:26px;display:block">
+    <a href="Setup.dc.html" style="font-size:13px;font-weight:600;color:#6B7075">Setup checklist</a>
+  </header>
+
+  <main style="flex:1;display:flex;justify-content:center;padding:40px 44px 60px">
+    <div style="max-width:520px;width:100%">
+
+      <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">Create your account</div>
+        <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:40px;line-height:1.12;color:#1A3A26;margin:14px 0 0">Somewhere to keep what you tell us.</h1>
+        <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:14px 0 0">An email, a phone number, or both. We'll confirm one with a code. That's all we ask here — nothing about your money.</p>
+
+        <div style="margin-top:32px;display:flex;flex-direction:column;gap:22px">
+          <sc-for list="{{ channels }}" as="c" hint-placeholder-count="2">
+            <div style="background:#FCFCFC;border:1px solid {{ c.bd }};border-radius:10px;padding:18px 20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <span style="font-size:14px;font-weight:700">{{ c.label }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:{{ c.stateColor }}">{{ c.stateLabel }}</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <span style="flex:none;padding:12px 12px;border:1px solid #E8E5DD;border-radius:8px;font-size:14px;color:#6B7075;background:#F7F5F0">{{ c.prefix }}</span>
+                <input value="{{ c.value }}" onChange="{{ c.onChange }}" placeholder="{{ c.placeholder }}" inputmode="{{ c.mode }}" style="flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FFFFFF;font-family:inherit;font-size:15px;color:#282A2E;outline:none">
+                <div onClick="{{ c.send }}" style="flex:none;padding:12px 16px;border:1px solid #1A3A26;border-radius:8px;font-size:13px;font-weight:600;color:#1A3A26;cursor:pointer;opacity:{{ c.sendOpacity }}">{{ c.sendLabel }}</div>
+              </div>
+              <div style="font-size:12px;color:#B4432E;margin-top:8px">{{ c.error }}</div>
+              <sc-if value="{{ c.codeOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:6px;padding-top:14px;border-top:1px solid #F0EDE6">
+                <div style="font-size:13px;color:#4A4E52">Enter the 6-digit code we sent to {{ c.masked }}.</div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <input value="{{ c.code }}" onChange="{{ c.onCode }}" placeholder="••••••" inputmode="numeric" style="width:150px;box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FFFFFF;font-family:'IBM Plex Mono',monospace;font-size:17px;letter-spacing:.3em;color:#282A2E;outline:none">
+                  <div onClick="{{ c.verify }}" style="flex:none;padding:12px 18px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Confirm</div>
+                </div>
+                <div style="font-size:11.5px;color:#6B7075;margin-top:8px">Prototype: any six digits confirm. <span onClick="{{ c.send }}" style="font-weight:600;color:#1A3A26;cursor:pointer">Resend</span></div>
+              </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;color:#6B7075;margin:20px 0 0">One confirmed contact is enough. You can add the other later. Each person in a household registers separately — ownership and consent belong to people, not to a shared login.</p>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+      <div style="padding-top:30px">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#2E7D4F">Account created</div>
+        <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:40px;line-height:1.12;color:#1A3A26;margin:14px 0 0">You're registered.</h1>
+        <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:14px 0 0">{{ doneSub }}</p>
+        <div style="margin-top:28px;background:#FCFCFC;border:1px solid #E8E5DD;border-radius:10px;padding:6px 20px">
+          <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #F0EDE6;font-size:14px"><span style="color:#6B7075">Email</span><span style="font-weight:600;color:{{ emailColor }}">{{ emailSummary }}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:13px 0;font-size:14px"><span style="color:#6B7075">Phone</span><span style="font-weight:600;color:{{ phoneColor }}">{{ phoneSummary }}</span></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:30px;flex-wrap:wrap">
+          <a href="Onboarding.dc.html" style="padding:14px 26px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600">Tell us about you</a>
+          <a href="Setup.dc.html" style="padding:14px 22px;border:1px solid #E8E5DD;background:#FCFCFC;border-radius:8px;font-size:14px;font-weight:600;color:#4A4E52">See the checklist</a>
+          <div onClick="{{ addOther }}" style="padding:14px 18px;font-size:13.5px;font-weight:600;color:#6B7075;cursor:pointer">{{ addOtherLabel }}</div>
+        </div>
+      </div>
+      </sc-if>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const mask = (k, v) => k === "email" ? v.replace(/^(.).*(@.*)$/, "$1•••$2") : "+91 ••••••" + v.slice(-4);
+
+class Component extends DCLogic {
+  state = { email: "", phone: "", emailVerified: false, phoneVerified: false, open: null, code: "", error: {}, editing: false };
+
+  componentDidMount() {
+    const S = window.VittavaanProfile; if (!S) return;
+    const a = S.get().account || {};
+    this.setState({ email: a.email || "", phone: a.phone || "", emailVerified: !!a.emailVerified, phoneVerified: !!a.phoneVerified });
+  }
+  save(patch) {
+    this.setState(patch, () => {
+      const S = window.VittavaanProfile; if (!S) return;
+      const st = this.state;
+      S.set({ account: { email: st.email, phone: st.phone, emailVerified: st.emailVerified, phoneVerified: st.phoneVerified } });
+    });
+  }
+
+  renderVals() {
+    const s = this.state, v = {};
+    const registered = s.emailVerified || s.phoneVerified;
+    v.done = registered && !s.editing;
+    v.notDone = !v.done;
+    v.channels = [
+      { k: "email", label: "Email", prefix: "@", placeholder: "you@example.com", mode: "email" },
+      { k: "phone", label: "Mobile number", prefix: "+91", placeholder: "10-digit number", mode: "numeric" }
+    ].map(c => {
+      const val = s[c.k], ver = s[c.k + "Verified"];
+      const valid = c.k === "email" ? EMAIL_RE.test(val) : /^[6-9]\d{9}$/.test(val);
+      const open = s.open === c.k;
+      return Object.assign(c, {
+        value: val,
+        onChange: e => { const x = c.k === "phone" ? e.target.value.replace(/\D/g, "").slice(0, 10) : e.target.value.trim();
+          this.setState(st => ({ [c.k]: x, [c.k + "Verified"]: false, error: Object.assign({}, st.error, { [c.k]: "" }) })); },
+        send: () => valid ? this.setState({ open: c.k, code: "" })
+          : this.setState(st => ({ error: Object.assign({}, st.error, { [c.k]: c.k === "email" ? "That doesn't look like an email address." : "Enter a 10-digit Indian mobile number." }) })),
+        sendLabel: ver ? "Confirmed" : (open ? "Sent" : "Send code"),
+        sendOpacity: ver ? ".5" : "1",
+        stateLabel: ver ? "Confirmed" : (open ? "Code sent" : "Optional"),
+        stateColor: ver ? "#2E7D4F" : (open ? "#8F6414" : "#6B7075"),
+        bd: ver ? "#8FB39A" : (open ? "#1A3A26" : "#E8E5DD"),
+        error: s.error[c.k] || "",
+        codeOpen: open && !ver,
+        masked: val ? mask(c.k, val) : "",
+        code: s.code,
+        onCode: e => this.setState({ code: e.target.value.replace(/\D/g, "").slice(0, 6) }),
+        verify: () => s.code.length === 6
+          ? this.save({ [c.k + "Verified"]: true, open: null, code: "", editing: false })
+          : this.setState(st => ({ error: Object.assign({}, st.error, { [c.k]: "The code is six digits." }) }))
+      });
+    });
+    const both = s.emailVerified && s.phoneVerified;
+    v.doneSub = both ? "Both contacts are confirmed. Nothing about your money has been asked for, and nothing is linked."
+      : "One contact is confirmed, which is all you need. Nothing about your money has been asked for, and nothing is linked.";
+    v.emailSummary = s.emailVerified ? mask("email", s.email) + " · confirmed" : "Not added";
+    v.phoneSummary = s.phoneVerified ? mask("phone", s.phone) + " · confirmed" : "Not added";
+    v.emailColor = s.emailVerified ? "#282A2E" : "#6B7075";
+    v.phoneColor = s.phoneVerified ? "#282A2E" : "#6B7075";
+    v.addOther = () => this.setState({ editing: true });
+    v.addOtherLabel = both ? "Change contacts" : (s.emailVerified ? "Add a phone number" : "Add an email");
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>

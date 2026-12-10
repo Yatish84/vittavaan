@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F7F5F0;-webkit-font-smoothing:antialiased}
+  a{color:#1A3A26;text-decoration:none}
+  a:hover{color:#7E6329}
+  input::placeholder{color:#767A7E}
+  input[type=range]{accent-color:#1A3A26}
+</style>
+<script src="./profile-store.js"></script>
+</helmet>
+
+<div style="min-height:100vh;box-sizing:border-box;background:#F7F5F0;font-family:'Manrope',system-ui,sans-serif;color:#282A2E;display:flex;flex-direction:column">
+
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 44px">
+    <img src="brand/lockup-primary.svg" alt="Vittavaan" style="height:26px;display:block">
+    <div style="display:flex;align-items:center;gap:22px">
+      <sc-for list="{{ progress }}" as="p" hint-placeholder-count="4">
+        <div onClick="{{ p.go }}" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <span style="width:8px;height:8px;border-radius:50%;background:{{ p.dot }}"></span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:{{ p.fg }}">{{ p.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <a href="Net worth.dc.html" style="font-size:13px;font-weight:600;color:#6B7075">Skip setup, take me in →</a>
+  </header>
+
+  <main style="flex:1;display:flex;justify-content:center;padding:24px 44px 60px">
+
+    <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:640px;width:100%;padding-top:70px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">Welcome</div>
+      <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:46px;line-height:1.1;color:#1A3A26;margin:16px 0 0;letter-spacing:-.01em">Tell us as much, or as little, as you like.</h1>
+      <p style="font-size:16px;line-height:1.7;color:#4A4E52;margin:22px 0 0;max-width:56ch;text-wrap:pretty">A profile helps Vittavaan describe your money in terms that fit your life. It takes about three minutes. You can also skip every question and fill it in later, or never.</p>
+      <div style="display:flex;flex-direction:column;margin-top:34px;border-top:1px solid #E8E5DD">
+        <div style="display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #E8E5DD"><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#7E6329;padding-top:2px">01</span><span style="font-size:14.5px;line-height:1.55"><strong>Nothing here is required.</strong> Every screen has a way past it.</span></div>
+        <div style="display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #E8E5DD"><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#7E6329;padding-top:2px">02</span><span style="font-size:14.5px;line-height:1.55"><strong>Nothing is shared.</strong> Your answers stay with you unless you grant someone a view.</span></div>
+        <div style="display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #E8E5DD"><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#7E6329;padding-top:2px">03</span><span style="font-size:14.5px;line-height:1.55"><strong>Nothing is permanent.</strong> Change any answer from your profile whenever you want.</span></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:36px">
+        <div onClick="{{ next }}" style="padding:14px 28px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Begin</div>
+        <a href="Net worth.dc.html" style="padding:14px 24px;border:1px solid #E8E5DD;background:#FCFCFC;border-radius:8px;font-size:14px;font-weight:600;color:#4A4E52">Not now</a>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:760px;width:100%;padding-top:30px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">About you · optional</div>
+      <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:38px;line-height:1.15;color:#1A3A26;margin:14px 0 0">A little about you.</h1>
+      <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:12px 0 0">Answer any, all, or none.</p>
+
+      <div style="margin-top:34px;display:flex;flex-direction:column;gap:32px">
+        <div>
+          <div style="font-size:14px;font-weight:700">What should we call you?</div>
+          <input value="{{ name }}" onChange="{{ onName }}" placeholder="First name, or a nickname" style="margin-top:10px;width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #E8E5DD;border-radius:8px;background:#FCFCFC;font-family:inherit;font-size:15px;color:#282A2E;outline:none">
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700">Year of birth</div>
+          <div style="font-size:12.5px;color:#6B7075;margin-top:4px">Why we ask: time is the single largest input to any plan. A year is enough; we never need the date.</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-top:10px">
+            <input value="{{ yob }}" onChange="{{ onYob }}" placeholder="e.g. 1985" inputmode="numeric" style="width:160px;box-sizing:border-box;padding:14px 16px;border:1px solid #E8E5DD;border-radius:8px;background:#FCFCFC;font-family:inherit;font-size:15px;color:#282A2E;outline:none">
+            <span style="font-size:13px;color:#7E6329;font-weight:600">{{ ageNote }}</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:14px;font-weight:700">Where does your life happen?</div>
+          <div style="font-size:12.5px;color:#6B7075;margin-top:4px;max-width:70ch;line-height:1.5">Pick every place that applies — where you live, work, keep a second home, or support family. Why we ask: the cost of a life differs sharply by city, and not only in rent.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+            <sc-for list="{{ cities }}" as="c" hint-placeholder-count="8">
+              <div onClick="{{ c.pick }}" style="padding:9px 16px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};border-radius:20px;font-size:13px;font-weight:600;cursor:pointer">{{ c.label }}</div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;max-width:420px">
+            <input value="{{ newPlace }}" onChange="{{ onNewPlace }}" onKeyDown="{{ onPlaceKey }}" placeholder="Add another place — a town, a country" style="flex:1;min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FCFCFC;font-family:inherit;font-size:13.5px;color:#282A2E;outline:none">
+            <div onClick="{{ addPlace }}" style="flex:none;padding:11px 16px;border:1px solid #1A3A26;border-radius:8px;font-size:13px;font-weight:600;color:#1A3A26;cursor:pointer">Add</div>
+          </div>
+
+          <sc-if value="{{ hasPlaces }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:18px;background:#FCFCFC;border:1px solid #E8E5DD;border-radius:10px;padding:6px 20px">
+            <sc-for list="{{ insights }}" as="i" hint-placeholder-count="2">
+              <div style="padding:16px 0;border-bottom:1px solid #F0EDE6">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="font-size:14.5px;font-weight:700">{{ i.name }}</span>
+                  <span onClick="{{ i.remove }}" style="font-size:12px;color:#6B7075;cursor:pointer">Remove</span>
+                </div>
+                <sc-if value="{{ i.known }}" hint-placeholder-val="{{ true }}">
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px">
+                  <div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7E6329">Housing</div><div style="font-size:12.5px;line-height:1.5;margin-top:4px;color:#4A4E52">{{ i.home }}</div></div>
+                  <div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7E6329">Getting around</div><div style="font-size:12.5px;line-height:1.5;margin-top:4px;color:#4A4E52">{{ i.move }}</div></div>
+                  <div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7E6329">Climate and food</div><div style="font-size:12.5px;line-height:1.5;margin-top:4px;color:#4A4E52">{{ i.clim }}</div></div>
+                </div>
+                </sc-if>
+                <sc-if value="{{ i.unknown }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:12.5px;line-height:1.5;margin-top:6px;color:#6B7075">We don't have a cost profile for this place yet. Once spending there shows up in your accounts, Vittavaan will learn what life there costs you.</div>
+                </sc-if>
+              </div>
+            </sc-for>
+            <p style="font-size:11.5px;line-height:1.5;color:#6B7075;margin:12px 0 10px">General patterns, not measurements. Your own transactions will replace them with what you actually spend.</p>
+          </div>
+          </sc-if>
+        </div>
+
+        <div>
+          <div style="font-size:14px;font-weight:700">Who depends on you financially?</div>
+          <div style="font-size:12.5px;color:#6B7075;margin-top:4px">Why we ask: people who rely on you change how much certainty you need. Pick any.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+            <sc-for list="{{ deps }}" as="d" hint-placeholder-count="5">
+              <div onClick="{{ d.pick }}" style="padding:9px 16px;border:1px solid {{ d.bd }};background:{{ d.bg }};color:{{ d.fg }};border-radius:20px;font-size:13px;font-weight:600;cursor:pointer">{{ d.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:44px;padding-top:24px;border-top:1px solid #E8E5DD">
+        <div onClick="{{ back }}" style="padding:12px 18px;font-size:13.5px;font-weight:600;color:#6B7075;cursor:pointer">← Back</div>
+        <span style="flex:1"></span>
+        <div onClick="{{ next }}" style="padding:13px 26px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">{{ nextLabel1 }}</div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1140px;width:100%;padding-top:20px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">Investor profile · optional</div>
+      <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:38px;line-height:1.15;color:#1A3A26;margin:14px 0 0">How would you like your money to behave?</h1>
+      <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:12px 0 0;max-width:74ch;text-wrap:pretty">Pick the description closest to you, set your own mix, or skip. A profile is a description, not advice: it changes how Vittavaan frames comparisons and never moves your money.</p>
+
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px;padding:12px 16px;background:#FCFCFC;border:1px solid #E8E5DD;border-radius:8px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#6B7075">Key</span>
+        <sc-for list="{{ key }}" as="k" hint-placeholder-count="4">
+          <span style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#4A4E52"><span style="width:12px;height:12px;border-radius:2px;background:{{ k.c }}"></span>{{ k.label }}</span>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;margin-top:18px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ presets }}" as="p" hint-placeholder-count="5">
+            <div onClick="{{ p.pick }}" style="display:flex;align-items:center;gap:18px;padding:18px 20px;border:1px solid {{ p.bd }};background:#FCFCFC;border-radius:10px;cursor:pointer">
+              <span style="flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid {{ p.ring }};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:{{ p.fill }}"></span></span>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+                  <span style="font-size:16px;font-weight:700">{{ p.name }}</span>
+                  <span style="font-size:13px;color:#6B7075">{{ p.line }}</span>
+                </div>
+                <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:10px;max-width:300px">
+                  <sc-for list="{{ p.segs }}" as="g" hint-placeholder-count="4"><span style="width:{{ g.w }};background:{{ g.c }}"></span></sc-for>
+                </div>
+              </div>
+              <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6B7075">{{ p.horizon }}</span>
+            </div>
+          </sc-for>
+
+          <div onClick="{{ pickCustom }}" style="display:flex;align-items:center;gap:18px;padding:18px 20px;border:1px solid {{ customBd }};background:#FCFCFC;border-radius:10px;cursor:pointer">
+            <span style="flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid {{ customBd }};box-sizing:border-box;display:flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:{{ customFill }}"></span></span>
+            <div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:16px;font-weight:700">My own mix</span><span style="font-size:13px;color:#6B7075">I'll decide the proportions</span></div></div>
+            <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#6B7075">Your rationale</span>
+          </div>
+
+          <sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:22px 24px;background:#FCFCFC;border:1px solid #1A3A26;border-top:none;border-radius:0 0 10px 10px;margin-top:-12px">
+            <div style="font-size:13px;color:#6B7075;line-height:1.5">Drag to set how much you'd like in each. It doesn't need to reach 100% — whatever is left is shown as unallocated.</div>
+            <sc-for list="{{ mixRows }}" as="m" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:14px;margin-top:16px">
+                <span style="flex:none;width:12px;height:12px;border-radius:2px;background:{{ m.c }}"></span>
+                <span style="flex:none;width:190px;font-size:13.5px;font-weight:600">{{ m.label }}</span>
+                <input type="range" min="0" max="100" step="5" value="{{ m.val }}" onChange="{{ m.set }}" style="flex:1;min-width:0">
+                <span style="flex:none;width:44px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600">{{ m.pct }}</span>
+                <span onClick="{{ m.remove }}" style="flex:none;width:52px;text-align:right;font-size:12px;color:#6B7075;cursor:pointer">{{ m.removeLabel }}</span>
+              </div>
+            </sc-for>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid #E8E5DD">
+              <span style="font-size:13.5px;font-weight:700;color:{{ totalColor }}">{{ totalLabel }}</span>
+              <span style="flex:1"></span>
+              <span onClick="{{ fillCash }}" style="font-size:12.5px;font-weight:600;color:#1A3A26;cursor:pointer">{{ fillLabel }}</span>
+            </div>
+            <div style="margin-top:18px">
+              <div style="font-size:13px;font-weight:700">Hold anything else? Add it to your mix</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+                <sc-for list="{{ extras }}" as="x" hint-placeholder-count="5">
+                  <div onClick="{{ x.add }}" style="display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px dashed #C3C0B8;border-radius:20px;font-size:12.5px;font-weight:600;color:#4A4E52;cursor:pointer"><span style="width:10px;height:10px;border-radius:2px;background:{{ x.c }}"></span>+ {{ x.label }}</div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <div style="display:flex;gap:10px;margin-top:6px">
+            <div onClick="{{ toggleHelp }}" style="flex:1;padding:14px 18px;border:1px dashed #C3C0B8;border-radius:10px;font-size:13.5px;font-weight:600;color:#1A3A26;cursor:pointer;text-align:center">{{ helpLabel }}</div>
+            <div onClick="{{ pickNone }}" style="flex:1;padding:14px 18px;border:1px dashed {{ noneBd }};background:{{ noneBg }};border-radius:10px;font-size:13.5px;font-weight:600;color:#4A4E52;cursor:pointer;text-align:center">None of these fit me</div>
+          </div>
+
+          <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:6px;padding:22px 24px;background:#FCFCFC;border:1px solid #E8E5DD;border-radius:10px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#7E6329">Three questions · we suggest, you decide</div>
+            <sc-for list="{{ questions }}" as="q" hint-placeholder-count="3">
+              <div style="margin-top:18px">
+                <div style="font-size:14px;font-weight:700">{{ q.text }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+                  <sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="3">
+                    <div onClick="{{ o.pick }}" style="padding:8px 14px;border:1px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer">{{ o.label }}</div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E8E5DD;font-size:13.5px;line-height:1.55;color:#4A4E52">{{ suggestion }}</div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="position:sticky;top:20px;background:#FCFCFC;border:1px solid #E8E5DD;border-top:3px solid #1A3A26;border-radius:12px;padding:26px 28px;box-shadow:0 10px 30px rgba(26,58,38,.06)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#7E6329">{{ eduKicker }}</div>
+          <div style="font-family:'Jost',sans-serif;font-weight:300;font-size:30px;line-height:1.15;color:#1A3A26;margin-top:12px">{{ eduTitle }}</div>
+          <p style="font-size:14px;line-height:1.65;color:#4A4E52;margin:12px 0 0;text-wrap:pretty">{{ eduMeans }}</p>
+
+          <sc-if value="{{ hasMix }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:22px;background:#EFECE5">
+              <sc-for list="{{ eduSegs }}" as="g" hint-placeholder-count="4"><span style="width:{{ g.w }};background:{{ g.c }}"></span></sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
+              <sc-for list="{{ eduSegs }}" as="g" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4A4E52"><span style="width:10px;height:10px;border-radius:2px;background:{{ g.c }}"></span><span style="flex:1">{{ g.label }}</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:600">{{ g.w }}</span></div>
+              </sc-for>
+            </div>
+            <sc-for list="{{ eduRows }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;gap:12px;padding:12px 0;border-top:1px solid #E8E5DD;margin-top:4px;font-size:13px"><span style="flex:none;width:118px;color:#6B7075">{{ r.k }}</span><span style="flex:1;min-width:0;line-height:1.55">{{ r.v }}</span></div>
+            </sc-for>
+            <p style="font-size:11.5px;line-height:1.55;color:#6B7075;margin:12px 0 0">Allocations and falls are illustrative ranges drawn from Indian market history, not a forecast or a recommendation.</p>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid #E8E5DD">
+        <div onClick="{{ back }}" style="padding:12px 18px;font-size:13.5px;font-weight:600;color:#6B7075;cursor:pointer">← Back</div>
+        <span style="flex:1"></span>
+        <div onClick="{{ next }}" style="padding:13px 26px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">{{ nextLabel2 }}</div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:820px;width:100%;padding-top:30px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">What matters · optional</div>
+      <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:38px;line-height:1.15;color:#1A3A26;margin:14px 0 0">What is the money for?</h1>
+      <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:12px 0 0;max-width:62ch">Pick any that apply, or add your own. No amounts or dates now; those come later, if you want them.</p>
+
+      <div onClick="{{ pickUnsure }}" style="margin-top:28px;display:flex;align-items:flex-start;gap:16px;padding:18px 20px;border:1px dashed {{ unsureBd }};background:{{ unsureBg }};border-radius:10px;cursor:pointer">
+        <span style="flex:none;width:18px;height:18px;margin-top:2px;border-radius:4px;border:1.5px solid {{ unsureBd }};box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1A3A26;font-weight:800">{{ unsureTick }}</span>
+        <div>
+          <div style="font-size:15px;font-weight:700">I'm not sure yet — I need help building objectives</div>
+          <div style="font-size:12.5px;line-height:1.5;color:#6B7075;margin-top:5px">The most common honest answer. Once your accounts are connected, Vittavaan can suggest objectives from what you already spend and own, for you to accept or ignore.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px">
+        <sc-for list="{{ goals }}" as="g" hint-placeholder-count="15">
+          <div onClick="{{ g.pick }}" style="padding:16px 18px;border:1px solid {{ g.bd }};background:{{ g.bg }};border-radius:10px;cursor:pointer">
+            <div style="font-size:14.5px;font-weight:700;color:{{ g.fg }}">{{ g.label }}</div>
+            <div style="font-size:12px;line-height:1.5;color:{{ g.sub }};margin-top:4px">{{ g.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top:18px">
+        <div style="font-size:14px;font-weight:700">Something else?</div>
+        <div style="display:flex;gap:8px;margin-top:10px;max-width:520px">
+          <input value="{{ newGoal }}" onChange="{{ onNewGoal }}" onKeyDown="{{ onGoalKey }}" placeholder="e.g. Fund my sister's surgery, a studio of my own" style="flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border:1px solid #E8E5DD;border-radius:8px;background:#FCFCFC;font-family:inherit;font-size:13.5px;color:#282A2E;outline:none">
+          <div onClick="{{ addGoal }}" style="flex:none;padding:12px 16px;border:1px solid #1A3A26;border-radius:8px;font-size:13px;font-weight:600;color:#1A3A26;cursor:pointer">Add</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:44px;padding-top:24px;border-top:1px solid #E8E5DD">
+        <div onClick="{{ back }}" style="padding:12px 18px;font-size:13.5px;font-weight:600;color:#6B7075;cursor:pointer">← Back</div>
+        <span style="flex:1"></span>
+        <div onClick="{{ next }}" style="padding:13px 26px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">{{ nextLabel3 }}</div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:680px;width:100%;padding-top:40px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7E6329">Your profile</div>
+      <h1 style="font-family:'Jost',sans-serif;font-weight:300;font-size:40px;line-height:1.15;color:#1A3A26;margin:14px 0 0">{{ doneTitle }}</h1>
+      <p style="font-size:15px;line-height:1.65;color:#6B7075;margin:12px 0 0">{{ doneSub }}</p>
+      <div style="margin-top:30px;background:#FCFCFC;border:1px solid #E8E5DD;border-radius:12px;padding:6px 24px">
+        <sc-for list="{{ summary }}" as="r" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #F0EDE6;font-size:14px">
+            <span style="flex:none;width:150px;color:#6B7075">{{ r.label }}</span>
+            <span style="flex:1;min-width:0;font-weight:600;line-height:1.45;color:{{ r.color }}">{{ r.value }}</span>
+            <span onClick="{{ r.edit }}" style="flex:none;font-size:12.5px;font-weight:600;color:#7E6329;cursor:pointer">{{ r.action }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="font-size:13px;line-height:1.6;color:#6B7075;margin:16px 0 0">Anything skipped can be filled in from Profile at any time. Nothing here is visible to anyone else.</p>
+      <div style="display:flex;gap:12px;margin-top:32px">
+        <a href="Setup.dc.html" style="padding:14px 26px;background:#1A3A26;color:#F7F5F0;border-radius:8px;font-size:14px;font-weight:600">Next: verify and add what you own</a>
+        <a href="Net worth.dc.html" style="padding:14px 24px;border:1px solid #E8E5DD;background:#FCFCFC;border-radius:8px;font-size:14px;font-weight:600;color:#4A4E52">Go to my ledger</a>
+        <a href="Planning.dc.html#goals" style="padding:14px 24px;border:1px solid #E8E5DD;background:#FCFCFC;border-radius:8px;font-size:14px;font-weight:600;color:#4A4E52">Plan my goals</a>
+      </div>
+      <p style="font-size:13px;line-height:1.6;color:#6B7075;margin:18px 0 0">Your goals now appear in Planning, and your profile in Investor profile. Change them in either place and the other follows.</p>
+    </div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+// One colour per class, used identically everywhere on this screen.
+const CLS = {
+  eq:   { label: "Equity",                    c: "#1A3A26", bad: -35 },
+  debt: { label: "Debt and fixed income",     c: "#8FB39A", bad: -3 },
+  gold: { label: "Gold and precious metals",  c: "#C7A664", bad: -8 },
+  cash: { label: "Cash and deposits",         c: "#CFC9BC", bad: 0 },
+  re:   { label: "Real estate",               c: "#8C6A3F", bad: -12 },
+  pen:  { label: "Small savings and pensions",c: "#5E7F8C", bad: -1 },
+  alt:  { label: "Alternatives · PE, AIF, P2P",c: "#9A6B7E", bad: -40 },
+  cry:  { label: "Crypto and digital assets", c: "#3F4A5C", bad: -65 },
+  col:  { label: "Collectibles and luxury",   c: "#B89B7A", bad: -20 }
+};
+const CORE = ["eq", "debt", "gold", "cash"];
+const EXTRA = ["re", "pen", "alt", "cry", "col"];
+
+const PRESETS = [
+  { k: "safeguard", name: "Safeguard", line: "Protect what I have", horizon: "Under 3 years", a: [15, 55, 20, 10],
+    means: "Keeping the value you already have matters more than growing it. Most of the money sits in debt, deposits and gold, so it moves slowly in both directions.",
+    suits: "You need a large sum soon — a home down payment, a wedding, fees — or you are close to stopping work and cannot afford a fall.",
+    cost: "Growth. Over long periods inflation can quietly erode money held this way, so a safe portfolio can still lose buying power.",
+    bad: "−3% to −6% is a typical fall in a poor year.",
+    myth: "\"Safe\" is not the same as \"risk-free\". The risk here is not volatility but slowly falling behind prices." },
+  { k: "income", name: "Income", line: "Pay me steadily now", horizon: "Any horizon", a: [30, 55, 10, 5],
+    means: "The portfolio is built to produce regular cash — interest, dividends, rent — that you can live on, while still keeping some growth.",
+    suits: "You are retired or semi-retired and want your money to pay a monthly amount without selling what you own.",
+    cost: "Tax efficiency, often. Interest is taxed at your slab rate every year, while growth is only taxed when you sell.",
+    bad: "−8% to −12% is a typical fall, though income usually keeps arriving.",
+    myth: "A high yield is not free money. Chasing income can mean owning riskier bonds or paying tax you did not need to." },
+  { k: "balanced", name: "Balanced", line: "Some growth, some calm", horizon: "5 to 7 years", a: [50, 35, 10, 5],
+    means: "Roughly half in equity for growth and half in steadier assets to cushion falls. The most common starting point for a working household.",
+    suits: "Your goals are several years away, your income is stable, and you want growth without watching large swings.",
+    cost: "The best of either extreme. It will lag a growth portfolio in good years and fall more than a safe one in bad ones.",
+    bad: "−12% to −18% is a typical fall in a poor year.",
+    myth: "Balanced is not automatically right because it is in the middle. It is only right if your timeline is in the middle too." },
+  { k: "growth", name: "Growth", line: "Build it over time", horizon: "10+ years", a: [70, 20, 7, 3],
+    means: "Mostly equity, because over long periods it has historically grown faster than other assets. You accept deeper falls in exchange.",
+    suits: "You will not need the money for a decade or more, have an emergency fund in place, and can leave investments alone through a bad year.",
+    cost: "Calm. Several times a decade the portfolio will be worth noticeably less than it was, sometimes for more than a year.",
+    bad: "−22% to −30% is a typical fall in a poor year.",
+    myth: "Long-term does not mean guaranteed. Growth rewards patience on average, not in every ten-year window." },
+  { k: "builder", name: "Long builder", line: "Maximum long-run growth", horizon: "15+ years", a: [85, 10, 5, 0],
+    means: "Almost everything in equity, with only a small buffer. The shape of portfolios built for a child's future or a retirement decades away.",
+    suits: "You are young relative to your goal, have secure income, and have sat through a large market fall before without selling.",
+    cost: "A cushion. There is little to spend from in a crisis without selling equity at a low price.",
+    bad: "−30% to −40% is possible in a severe year.",
+    myth: "Most people overestimate their tolerance until they see a large fall in rupees rather than percent. Check that number before choosing." }
+];
+
+const PLACES = {
+  "Mumbai":    { home: "Among the most expensive property in India, per square foot and in rent.", move: "A long, narrow city with suburban rail, so daily travel is often cheaper than in more spread-out metros.", clim: "Mild coastal climate year-round. Cooling costs are steady rather than seasonal, and fresh food is widely available." },
+  "Delhi NCR": { home: "More space for the money than Mumbai, with large gaps between Delhi, Gurugram and Noida.", move: "Spread out and car-dependent. Distances are long, so fuel and commuting costs tend to be high.", clim: "Hot summers and cold winters. Electricity for cooling and heating swings sharply by season." },
+  "Bengaluru": { home: "High in central and tech-corridor areas, easing towards the edges.", move: "Traffic makes commutes long in time, even over short distances. Many households rely on cabs.", clim: "Moderate all year, so cooling costs are low. Food costs sit in the middle for a metro." },
+  "Pune":      { home: "Noticeably cheaper than Mumbai for similar space.", move: "Two-wheelers are common and distances are manageable, keeping daily travel costs down.", clim: "Moderate climate with a short hot season. Food and household help cost less than in Mumbai." },
+  "Chennai":   { home: "Moderate for a metro, with a wide range across neighbourhoods.", move: "Metro and suburban rail help, but much travel is still by road.", clim: "Hot and humid for most of the year, so cooling is a real, year-round cost." },
+  "Hyderabad": { home: "Relatively affordable for a large metro, though rising in the west.", move: "Spread out, with growing metro coverage. Road travel dominates.", clim: "Hot, dry summers raise electricity bills. Food costs are moderate." },
+  "Kolkata":   { home: "Among the most affordable of the large metros.", move: "Dense, with metro, trams and buses, so daily travel is inexpensive.", clim: "Hot and humid summers. Everyday food is comparatively cheap." },
+  "Ahmedabad": { home: "Affordable relative to the southern and western metros.", move: "Compact, with BRTS and metro. Daily travel costs are moderate.", clim: "Very hot summers push up cooling costs sharply for a few months." }
+};
+const DEPS = ["A spouse or partner", "Children", "Parents", "Siblings", "Someone else", "No one"];
+const GOALS_FALLBACK = [
+  ["Retirement", "Being able to stop, or choose, when to work"],
+  ["Financial independence early", "Work becoming optional before sixty"],
+  ["Children's education", "School, college, or study abroad"],
+  ["A home", "Buying, upgrading, or paying one off"],
+  ["An emergency cushion", "Months of expenses you can reach quickly"],
+  ["Clearing debt", "Paying off loans or cards sooner"],
+  ["Looking after parents", "Medical costs and support as they age"],
+  ["Health and medical cover", "Being ready for large medical bills"],
+  ["A wedding", "Your own, or a family member's"],
+  ["Starting a business", "Capital to build something of your own"],
+  ["Travel", "Trips you want to take without borrowing"],
+  ["A car or vehicle", "Buying one outright or with a smaller loan"],
+  ["A career break", "A sabbatical, study, or time off"],
+  ["Giving", "Charity, community, or causes you support"],
+  ["Leaving something behind", "What passes on, and to whom"]
+];
+const QS = [
+  { k: "h", text: "When might you need most of this money?", opts: [["Within 3 years", 0], ["In 5 to 7 years", 2], ["In 10 years or more", 3]] },
+  { k: "f", text: "Your investments fall 20% in a month. What do you do?", opts: [["Sell to stop the loss", 0], ["Wait it out", 2], ["Invest more", 4]] },
+  { k: "i", text: "How steady is your household income?", opts: [["Uncertain", 0], ["Fairly steady", 2], ["Very secure", 3]] }
+];
+
+const chip = on => ({ bg: on ? "#1A3A26" : "#FCFCFC", fg: on ? "#F7F5F0" : "#4A4E52", bd: on ? "#1A3A26" : "#E8E5DD" });
+const toggle = (arr, x) => arr.indexOf(x) >= 0 ? arr.filter(y => y !== x) : arr.concat(x);
+
+class Component extends DCLogic {
+  state = { step: 0, name: "", yob: "", places: [], newPlace: "", deps: [], preset: null, helpOpen: false, ans: {},
+            mix: { eq: 50, debt: 30, gold: 10, cash: 10 }, goals: [], newGoal: "", unsure: false };
+
+  componentDidMount() {
+    const S = window.VittavaanProfile;
+    const hydrate = p => {
+      const next = { name: p.name || "", yob: p.yob || "", places: p.places || [], deps: p.deps || [],
+        preset: p.preset || null, mix: p.mix || this.state.mix, goals: p.goals || [], unsure: !!p.unsure };
+      this._last = JSON.stringify(next);
+      this.setState(next);
+    };
+    if (S) { hydrate(S.get()); this._hydrated = true; this._unsub = S.subscribe(p => { if (!this._writing) hydrate(p); }); }
+    const map = { about: 1, profile: 2, goals: 3, done: 4 };
+    const h = (location.hash || "").replace("#", "");
+    if (map[h]) this.setState({ step: map[h] });
+  }
+  componentWillUnmount() { if (this._unsub) this._unsub(); }
+  componentDidUpdate() {
+    const S = window.VittavaanProfile; if (!S || !this._hydrated) return;
+    const keys = ["name", "yob", "places", "deps", "preset", "mix", "goals", "unsure"];
+    const patch = {}; keys.forEach(k => patch[k] = this.state[k]);
+    const snap = JSON.stringify(patch);
+    if (snap === this._last) return;
+    this._last = snap;
+    this._writing = true; S.set(patch); this._writing = false;
+  }
+  addPlace() { this.setState(st => { const p = st.newPlace.trim(); return p && st.places.indexOf(p) < 0 ? { places: st.places.concat(p), newPlace: "" } : { newPlace: "" }; }); }
+  addGoal() { this.setState(st => { const g = st.newGoal.trim(); return g && st.goals.indexOf(g) < 0 ? { goals: st.goals.concat(g), newGoal: "", unsure: false } : { newGoal: "" }; }); }
+
+  renderVals() {
+    const s = this.state, v = {};
+    const go = n => () => this.setState({ step: n });
+    for (let i = 0; i <= 4; i++) v["s" + i] = s.step === i;
+    v.next = () => this.setState(st => ({ step: Math.min(4, st.step + 1) }));
+    v.back = () => this.setState(st => ({ step: Math.max(0, st.step - 1) }));
+    v.progress = [["About you", 1], ["Profile", 2], ["Goals", 3], ["Done", 4]].map(([label, n]) => ({
+      label, go: go(n), dot: s.step === n ? "#1A3A26" : (s.step > n ? "#8FB39A" : "#D8D3C7"), fg: s.step === n ? "#1A3A26" : "#6B7075" }));
+
+    // ---- step 1
+    v.name = s.name; v.yob = s.yob;
+    v.onName = e => this.setState({ name: e.target.value });
+    v.onYob = e => this.setState({ yob: e.target.value.replace(/[^\d]/g, "").slice(0, 4) });
+    const y = parseInt(s.yob, 10);
+    const age = y >= 1920 && y <= 2008 ? 2026 - y : null;
+    v.ageNote = age ? age + " this year" : "";
+    const known = Object.keys(PLACES);
+    const custom = s.places.filter(p => known.indexOf(p) < 0);
+    v.cities = known.concat(custom).map(c => Object.assign({ label: c, pick: () => this.setState(st => ({ places: toggle(st.places, c) })) }, chip(s.places.indexOf(c) >= 0)));
+    v.newPlace = s.newPlace;
+    v.onNewPlace = e => this.setState({ newPlace: e.target.value });
+    v.onPlaceKey = e => { if (e.key === "Enter") this.addPlace(); };
+    v.addPlace = () => this.addPlace();
+    v.hasPlaces = s.places.length > 0;
+    v.insights = s.places.map(p => {
+      const d = PLACES[p];
+      return { name: p, known: !!d, unknown: !d, home: d ? d.home : "", move: d ? d.move : "", clim: d ? d.clim : "",
+        remove: () => this.setState(st => ({ places: st.places.filter(x => x !== p) })) };
+    });
+    v.deps = DEPS.map(d => Object.assign({ label: d, pick: () => this.setState(st => {
+      const has = st.deps.indexOf(d) >= 0;
+      return { deps: has ? st.deps.filter(x => x !== d) : (d === "No one" ? ["No one"] : st.deps.filter(x => x !== "No one").concat(d)) };
+    }) }, chip(s.deps.indexOf(d) >= 0)));
+    v.nextLabel1 = (s.name || age || s.places.length || s.deps.length) ? "Continue" : "Skip for now";
+
+    // ---- step 2
+    const segs = obj => Object.keys(obj).filter(k => obj[k] > 0).map(k => ({ w: obj[k] + "%", c: CLS[k].c, label: CLS[k].label }));
+    const presetObj = p => ({ eq: p.a[0], debt: p.a[1], gold: p.a[2], cash: p.a[3] });
+    const mixKeys = Object.keys(s.mix);
+    const keyClasses = s.preset === "custom" ? mixKeys : CORE;
+    v.key = keyClasses.map(k => ({ label: CLS[k].label, c: CLS[k].c }));
+
+    v.presets = PRESETS.map(p => {
+      const on = s.preset === p.k;
+      return { name: p.name, line: p.line, horizon: p.horizon, segs: segs(presetObj(p)),
+        pick: () => this.setState(st => ({ preset: st.preset === p.k ? null : p.k })),
+        bd: on ? "#1A3A26" : "#E8E5DD", ring: on ? "#1A3A26" : "#C3C0B8", fill: on ? "#1A3A26" : "transparent" };
+    });
+    const isCustom = s.preset === "custom";
+    v.isCustom = isCustom;
+    v.pickCustom = () => this.setState(st => ({ preset: st.preset === "custom" ? null : "custom" }));
+    v.customBd = isCustom ? "#1A3A26" : "#E8E5DD";
+    v.customFill = isCustom ? "#1A3A26" : "transparent";
+    const total = mixKeys.reduce((a, k) => a + s.mix[k], 0);
+    v.mixRows = mixKeys.map(k => ({
+      label: CLS[k].label, c: CLS[k].c, val: s.mix[k], pct: s.mix[k] + "%",
+      set: e => { const n = parseInt(e.target.value, 10); this.setState(st => ({ mix: Object.assign({}, st.mix, { [k]: n }) })); },
+      removeLabel: CORE.indexOf(k) >= 0 ? "" : "Remove",
+      remove: () => { if (CORE.indexOf(k) < 0) this.setState(st => { const m = Object.assign({}, st.mix); delete m[k]; return { mix: m }; }); }
+    }));
+    v.totalLabel = total === 100 ? "Adds to 100%" : (total < 100 ? "Adds to " + total + "% · " + (100 - total) + "% unallocated" : "Adds to " + total + "% · " + (total - 100) + "% over");
+    v.totalColor = total === 100 ? "#2E7D4F" : "#8F6414";
+    v.fillLabel = total < 100 ? "Put the rest in cash" : (total > 100 ? "Scale to 100%" : "");
+    v.fillCash = () => this.setState(st => {
+      const t = Object.keys(st.mix).reduce((a, k) => a + st.mix[k], 0);
+      if (t < 100) return { mix: Object.assign({}, st.mix, { cash: st.mix.cash + (100 - t) }) };
+      if (t > 100) { const m = {}; let acc = 0; const ks = Object.keys(st.mix);
+        ks.forEach((k, i) => { m[k] = i === ks.length - 1 ? 100 - acc : Math.round(st.mix[k] * 100 / t); acc += i === ks.length - 1 ? 0 : m[k]; });
+        return { mix: m }; }
+      return {};
+    });
+    v.extras = EXTRA.filter(k => mixKeys.indexOf(k) < 0).map(k => ({ label: CLS[k].label, c: CLS[k].c,
+      add: () => this.setState(st => ({ mix: Object.assign({}, st.mix, { [k]: 0 }) })) }));
+
+    v.pickNone = () => this.setState(st => ({ preset: st.preset === "none" ? null : "none" }));
+    v.noneBd = s.preset === "none" ? "#1A3A26" : "#C3C0B8";
+    v.noneBg = s.preset === "none" ? "#FCFCFC" : "transparent";
+    v.helpOpen = s.helpOpen;
+    v.toggleHelp = () => this.setState(st => ({ helpOpen: !st.helpOpen }));
+    v.helpLabel = s.helpOpen ? "Hide the questions" : "Not sure? Help me decide";
+    v.questions = QS.map(q => ({ text: q.text, opts: q.opts.map(([label, score]) => Object.assign({
+      label, pick: () => this.setState(st => ({ ans: Object.assign({}, st.ans, { [q.k]: score }) })) }, chip(s.ans[q.k] === score))) }));
+    let sug = null;
+    if (Object.keys(s.ans).length === 3) {
+      const tot = s.ans.h + s.ans.f + s.ans.i, cap = s.ans.h === 0 ? 1 : (s.ans.h === 2 ? 2 : 4);
+      sug = PRESETS[Math.min(cap, tot <= 2 ? 0 : tot <= 4 ? 1 : tot <= 6 ? 2 : tot <= 8 ? 3 : 4)];
+    }
+    v.suggestion = sug
+      ? "Your answers point toward " + sug.name + ". Your timeline sets the ceiling: a short horizon keeps the suggestion cautious however calm you feel about falls. Select it if it reads true, or pick another — the choice is yours."
+      : "Answer all three and we'll point to the closest description. You can ignore it.";
+
+    const P = PRESETS.find(p => p.k === s.preset);
+    v.hasMix = !!P || isCustom;
+    if (P) {
+      v.eduKicker = "What " + P.name + " means"; v.eduTitle = P.line + "."; v.eduMeans = P.means;
+      v.eduSegs = segs(presetObj(P));
+      v.eduRows = [{ k: "Suits you if", v: P.suits }, { k: "What you give up", v: P.cost }, { k: "In a bad year", v: P.bad }, { k: "Often misread", v: P.myth }];
+    } else if (isCustom) {
+      const eq = s.mix.eq || 0;
+      const near = eq < 25 ? PRESETS[0] : eq < 40 ? PRESETS[1] : eq < 60 ? PRESETS[2] : eq < 78 ? PRESETS[3] : PRESETS[4];
+      const fall = total ? Math.round(mixKeys.reduce((a, k) => a + s.mix[k] * CLS[k].bad, 0) / total) : 0;
+      const illiquid = ["re", "alt", "col"].reduce((a, k) => a + (s.mix[k] || 0), 0);
+      v.eduKicker = "Your own mix"; v.eduTitle = "Your rationale, your proportions.";
+      v.eduMeans = "This records what you intend, not what you hold. Once accounts are connected, Vittavaan will show how far your actual holdings sit from it.";
+      v.eduSegs = segs(s.mix);
+      v.eduRows = [
+        { k: "Closest preset", v: near.name + " — by equity share alone. Your other choices may make it behave differently." },
+        { k: "In a bad year", v: "Roughly " + fall + "% on this mix, if every class had a typical poor year at once." },
+        { k: "Hard to sell quickly", v: illiquid ? illiquid + "% sits in real estate, alternatives or collectibles, which can take months to sell." : "Nothing in this mix is especially hard to sell." },
+        { k: "Unallocated", v: total >= 100 ? "Nothing." : (100 - total) + "% is not yet assigned to any class." }
+      ];
+    } else if (s.preset === "none") {
+      v.eduKicker = "That's a fine answer"; v.eduTitle = "No label needed.";
+      v.eduMeans = "Plenty of households don't fit a type, or would rather not be described by one. Vittavaan will show your figures plainly, without framing them against a profile. You can pick one later from Profile.";
+    } else {
+      v.eduKicker = "Choose one to learn about it"; v.eduTitle = "Five ways money can behave.";
+      v.eduMeans = "Each description sets out what it means, who it suits, what it costs you, and how far it can fall in a poor year. The colours match the key above. Or set your own mix — or choose none; nothing here is required.";
+    }
+    v.nextLabel2 = s.preset ? "Continue" : "Skip for now";
+
+    // ---- step 3
+    const GOALS = (window.VittavaanProfile ? window.VittavaanProfile.goals.map(g => [g.label, g.note]) : GOALS_FALLBACK);
+    const allGoals = GOALS.concat(s.goals.filter(g => !GOALS.some(x => x[0] === g)).map(g => [g, "Added by you"]));
+    v.goals = allGoals.map(([label, note]) => {
+      const on = s.goals.indexOf(label) >= 0;
+      return { label, note, pick: () => this.setState(st => ({ goals: toggle(st.goals, label), unsure: false })),
+        bg: on ? "#1A3A26" : "#FCFCFC", bd: on ? "#1A3A26" : "#E8E5DD", fg: on ? "#F7F5F0" : "#282A2E", sub: on ? "rgba(247,245,240,.72)" : "#6B7075" };
+    });
+    v.pickUnsure = () => this.setState(st => ({ unsure: !st.unsure }));
+    v.unsureBd = s.unsure ? "#1A3A26" : "#C3C0B8";
+    v.unsureBg = s.unsure ? "#FCFCFC" : "transparent";
+    v.unsureTick = s.unsure ? "✓" : "";
+    v.newGoal = s.newGoal;
+    v.onNewGoal = e => this.setState({ newGoal: e.target.value });
+    v.onGoalKey = e => { if (e.key === "Enter") this.addGoal(); };
+    v.addGoal = () => this.addGoal();
+    v.nextLabel3 = (s.goals.length || s.unsure) ? "Continue" : "Skip for now";
+
+    // ---- step 4
+    const mixText = isCustom ? "My own mix · " + mixKeys.filter(k => s.mix[k] > 0).map(k => CLS[k].label.split(" ")[0] + " " + s.mix[k] + "%").join(", ") : "";
+    const rows = [
+      ["Name", s.name, 1], ["Age", age ? age + " (born " + y + ")" : "", 1],
+      ["Places", s.places.join(", "), 1], ["Supports", s.deps.join(", "), 1],
+      ["Profile", P ? P.name + " · " + P.line.toLowerCase() : (isCustom ? mixText : (s.preset === "none" ? "No label, by choice" : "")), 2],
+      ["Goals", s.goals.length ? s.goals.join(", ") + (s.unsure ? " · and still working it out" : "") : (s.unsure ? "Still working it out — help wanted" : ""), 3]
+    ];
+    const n = rows.filter(r => r[1]).length;
+    v.summary = rows.map(([label, val, st]) => ({ label, value: val || "Skipped", color: val ? "#282A2E" : "#6B7075", action: val ? "Change" : "Add", edit: go(st) }));
+    v.doneTitle = n === 0 ? "You're in. Nothing needed." : (s.name ? "Thank you, " + s.name + "." : "That's everything for now.");
+    v.doneSub = n === 0 ? "You skipped every question, which is completely fine. Vittavaan works without a profile; it just describes your money more generally."
+      : "You answered " + n + " of 6. Here is what Vittavaan now knows, and only you can see it.";
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>

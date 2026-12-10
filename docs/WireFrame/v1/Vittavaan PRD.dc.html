@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  doc-page:not(:defined){visibility:hidden}
+  body{margin:0}
+  a{color:#1A3A26}
+  a:hover{color:#7E6329}
+  h1,h2,h3,h4{font-family:'Jost',sans-serif;color:#1A3A26;margin:0}
+  h2{break-before:page;font-weight:400;font-size:25pt;line-height:1.15;margin:0 0 4pt;letter-spacing:-.01em}
+  h3{font-weight:500;font-size:13.5pt;margin:20pt 0 5pt;line-height:1.25}
+  h4{font-weight:600;font-size:11pt;margin:15pt 0 4pt;color:#282A2E}
+  p,li{font-size:10.5pt;line-height:1.6;margin:0 0 8pt;color:#282A2E}
+  ul,ol{margin:0 0 9pt;padding-left:15pt}
+  li{margin-bottom:3pt}
+  strong{font-weight:700}
+  code{font-family:'IBM Plex Mono',monospace;font-size:9pt;background:#F2EFE8;padding:1px 3px;border-radius:2px}
+  table{width:100%;border-collapse:collapse;margin:6pt 0 12pt;font-size:8.5pt}
+  thead th{font-family:'IBM Plex Mono',monospace;font-size:7pt;letter-spacing:.11em;text-transform:uppercase;color:#7E6329;text-align:left;padding:5pt 6pt 4pt;border-bottom:.75pt solid #1A3A26;font-weight:500}
+  tbody td{padding:4.5pt 6pt;border-bottom:.4pt solid #E8E5DD;vertical-align:top;line-height:1.45}
+  tbody tr{break-inside:avoid}
+  td code{font-size:8pt;background:none;padding:0;color:#1A3A26}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#7E6329;margin:0 0 6pt}
+  .lede{font-size:12pt;line-height:1.55;color:#4A4E52;margin:0 0 14pt}
+  .rule{border:0;border-top:.75pt solid #1A3A26;margin:16pt 0 0}
+  .box{border:.4pt solid #E8E5DD;border-left:2.5pt solid #1A3A26;background:#FCFCFC;padding:10pt 13pt;margin:10pt 0 13pt;break-inside:avoid;orphans:3;widows:3}
+  .box p{margin:0 0 5pt;font-size:10pt}
+  .box p:last-child{margin:0}
+  .warn{border-left-color:#8F6414}
+  .stop{border-left-color:#B4432E}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:#7E6329;display:block;margin-bottom:4pt}
+  .warn .lbl{color:#8F6414}
+  .stop .lbl{color:#B4432E}
+  .ac{font-size:9.5pt;line-height:1.5;margin:0 0 3pt;padding-left:16pt;text-indent:-16pt}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:8.5pt;line-height:1.55;background:#F7F5F0;border:.4pt solid #E8E5DD;padding:8pt 10pt;margin:6pt 0 11pt;white-space:pre-wrap;break-inside:avoid;color:#1A3A26}
+  .tag{font-family:'IBM Plex Mono',monospace;font-size:7pt;letter-spacing:.1em;text-transform:uppercase;padding:1.5pt 4pt;border:.4pt solid currentColor;border-radius:2px;white-space:nowrap}
+  .scr{break-inside:avoid;orphans:3;widows:3;margin:0 0 16pt;padding-bottom:12pt;border-bottom:.4pt solid #E8E5DD}
+  .scr h4{margin-top:0}
+  footer, .foot{font-family:'IBM Plex Mono',monospace;font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;color:#6B7075}
+</style>
+</helmet>
+
+<doc-page margin="0.8in">
+
+  <div class="foot" slot="footer" style="border-top:.4pt solid #E8E5DD;padding-top:5pt;display:flex;justify-content:space-between">
+    <span>Vittavaan · Product requirements</span>
+    <span>v1.0 · 17 September 2026 · internal</span>
+  </div>
+
+  <p class="kicker">Product requirements document</p>
+  <h1 style="font-weight:300;font-size:31pt;line-height:1.1;letter-spacing:-.015em;margin-bottom:10pt">Vittavaan</h1>
+  <p class="lede">A household wealth ledger for Indian families. Twenty-four designed screens, one canonical set of figures, and eight rules the code must enforce rather than merely encourage.</p>
+
+  <div class="box">
+    <span class="lbl">How to use this document</span>
+    <p><strong>§1–2</strong> are the product and its vocabulary: read them before writing anything, and do not introduce synonyms for the terms in §2. <strong>§3–7</strong> are the contract — architecture, data model, derived formulas, state machines, endpoints — and are the parts an agent should treat as literal. <strong>§8–9</strong> specify the screens, each with testable acceptance criteria. <strong>§10</strong> is the one undecided dependency and how to build around it. <strong>§11–12</strong> are the fixtures and the golden numbers every screen must reconcile to. <strong>§13–15</strong> are phasing, non-functional requirements and the decisions still open.</p>
+    <p>Every figure in this document is real and reconciled. The Rao household's ledger is the seed fixture and the test suite at once: if a screen's arithmetic disagrees with §12, the screen is wrong.</p>
+  </div>
+
+  <h3 style="margin-top:22pt">What we are building</h3>
+  <p>Indian household wealth is held across many people, many institutions and many formats — two flats in two cities, a father's pension, a mother's shares, gold bought at four different times, fund folios in the children's names, and four loans nobody has added up. There is no single place that shows what the household owns, who owns which part of it, what it actually costs to run, and what any of it will be worth when the children are adults.</p>
+  <p>Vittavaan is that place. It reads what it can from account aggregator feeds, accepts what it cannot, and is honest about the difference. It then does three things nothing else does for Indian families: it holds the household as a set of individuals rather than a pot; it lets the family plan against the same ledger it reports from; and it makes disclosure a deliberate, field-level, revocable act rather than an all-or-nothing share.</p>
+
+  <h3>What it is not</h3>
+  <ul>
+    <li><strong>Not a robo-adviser.</strong> No screen recommends a product, ranks a fund, or links to a buy. The Marketplace section shows what exists and what it costs; it never suggests.</li>
+    <li><strong>Not a net-worth leaderboard.</strong> Peers exists to compare shape, never rank. There is no score.</li>
+    <li><strong>Not a budgeting app.</strong> The Monthly ledger measures against a trailing average, never a budget the user set and then missed.</li>
+    <li><strong>Not a data broker.</strong> Nothing a user discloses reaches the Marketplace, a lender's pricing engine, or an advertiser. This is Invariant 7 and it is architectural, not a policy page.</li>
+  </ul>
+
+  <h2>1 · The eight invariants</h2>
+  <p class="lede">These are not guidelines. Each one is a rule the code enforces, with a named test in §12. An implementation that violates any of them is incorrect regardless of how it looks.</p>
+
+  <h4>I1 · One holding, one owner</h4>
+  <p>Every holding belongs to exactly one person. Joint assets are stored as one row per owner at that owner's share, with the co-owner named. A member's sheet never claims a whole it owns half of, and the sum across members is the household with no double counting.</p>
+  <p><em>Why it matters:</em> managing an asset is not owning it. Whoever linked the account, reads the statements or files the return has no bearing on the ownership field. A taxonomy built on who manages the record would make the ledger's shape depend on who happened to connect a feed.</p>
+
+  <h4>I2 · The past is read-only and explainable; the future is editable</h4>
+  <p>Any period up to and including the current month is derived from linked-account data and cannot be written by a user. Every such figure must be able to open its constituent transactions and the reason it moved. Future periods are user-editable cell by cell.</p>
+  <p><em>Why it matters:</em> a user who can edit history cannot trust the history. A user who cannot interrogate it is being force-fed.</p>
+
+  <h4>I3 · Derived figures are never stored</h4>
+  <p>EMIs, total interest, outstanding balances at future dates, group subtotals, net worth, coverage ratios and contribution percentages are computed from source rows on read. No table has an <code>emi</code> column.</p>
+  <p><em>Why it matters:</em> the single largest class of defect in this product's design history was two screens disagreeing because each stored its own copy of a derived number.</p>
+
+  <h4>I4 · A liability cannot be hidden while its charged asset is shown</h4>
+  <p>Any persona, export or share that includes an asset must include the liabilities secured against it. The pairing is stored on the liability as <code>secured_on_holding_id</code> and enforced at serialisation time, not in the UI.</p>
+  <p><em>Why it matters:</em> selective disclosure to a lender is a misstatement on an application. The product must be unable to help a user commit one.</p>
+
+  <h4>I5 · Nothing is granted by inaction</h4>
+  <p>No consent, grant or share is created by a default, a timeout, or a failure to respond. An unanswered request expires after 30 days. Standing grants are re-confirmed annually. No grant may be offered in exchange for another.</p>
+
+  <h4>I6 · Intents are never auto-confirmed</h4>
+  <p>A user-declared future action ("₹10 lakh off the personal loan in October") is matched against incoming transactions by the system, but promotion from <code>matched</code> to <code>confirmed</code> requires explicit user confirmation. The system may propose; it may not assume.</p>
+
+  <h4>I7 · Disclosure never reaches commerce</h4>
+  <p>The consent subsystem and the Marketplace subsystem share no data path. Nothing a user discloses to a person or firm is readable by any pricing, ranking or recommendation surface, and nothing the Marketplace knows is passed to a grantee. Enforce at the service boundary with separate read models.</p>
+
+  <h4>I8 · Every figure carries its verification level</h4>
+  <p>One of four, stored per holding and surfaced wherever the figure appears. Shown to users as <em>Linked</em>, <em>Documented</em>, <em>Claim verified</em> and <em>Claim unverified</em>:</p>
+  <ul>
+    <li><code>ledger</code> — pulled from the institution through the account aggregator.</li>
+    <li><code>filed</code> — a document uploaded or fetched from DigiLocker and matched to the member's KYC name and PAN. Without KYC a document cannot be matched and stays <code>claimed</code>.</li>
+    <li><code>attested</code> — the member's own statement, confirmed by an independent source without a document from them: a credit-bureau record, a land record, a valuer's signed estimate.</li>
+    <li><code>claimed</code> — the member's statement with nothing yet to confirm it. Counted in net worth, and named as unverified.</li>
+  </ul>
+  <p>A holding may be promoted up this ladder but never silently: each promotion records its evidence and is shown to the member. Aggregates report the weakest level of their constituents.</p>
+
+  <h2>2 · Glossary</h2>
+  <p class="lede">These words have exactly one meaning each in this codebase. Do not introduce synonyms.</p>
+  <table>
+    <thead><tr><th style="width:23%">Term</th><th>Means</th><th style="width:25%">Never say</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Holding</strong></td><td>One owned thing, at one owner's share. The atomic row of the ledger.</td><td>Position, asset, instrument, security</td></tr>
+      <tr><td><strong>Member</strong></td><td>A person in the household. Has their own ledger, profile and consents.</td><td>User (a member may not have a login), family member</td></tr>
+      <tr><td><strong>Household</strong></td><td>The set of members whose holdings roll up together. Not a legal entity.</td><td>Family, group, account</td></tr>
+      <tr><td><strong>Class</strong></td><td>One of exactly six: real estate, equity, funds, gold, cash, crypto.</td><td>Category (reserved for expenses), asset type, bucket</td></tr>
+      <tr><td><strong>Category</strong></td><td>One of the 22 household expense categories. Expenses only.</td><td>Class, head, bucket</td></tr>
+      <tr><td><strong>Persona</strong></td><td>A saved field-visibility selection. Never a second set of figures.</td><td>View, profile, role, template</td></tr>
+      <tr><td><strong>Grant</strong></td><td>One member giving one recipient one persona for a scoped period.</td><td>Share, permission, access</td></tr>
+      <tr><td><strong>Snapshot</strong></td><td>A named, dated projection with frozen assumptions and a ledger hash.</td><td>Scenario, version, save, plan</td></tr>
+      <tr><td><strong>Intent</strong></td><td>A user-declared future change, awaiting a feed match.</td><td>Plan, transaction, goal, forecast</td></tr>
+      <tr><td><strong>Verification level</strong></td><td>One of ledger / filed / attested / claimed.</td><td>Trust score, confidence, source</td></tr>
+      <tr><td><strong>Coverage</strong></td><td>On Peers only: the share of a publisher's own wealth their disclosure represents.</td><td>Completeness, disclosure rate</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3 · Architecture</h2>
+  <p class="lede">My recommendation, specified because the question came back undecided. Override freely, but decide before Phase 1 and record the decision here.</p>
+
+  <h3>Stack</h3>
+  <table>
+    <thead><tr><th style="width:22%">Layer</th><th style="width:30%">Choice</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td>Next.js (App Router) + TypeScript, React Server Components where the page is read-only</td><td>One language across the stack. Most of this product is dense server-rendered tables, which RSC suits better than a client SPA.</td></tr>
+      <tr><td>Styling</td><td>Tailwind with a locked token file mirroring the design system</td><td>The palette is fixed and small; utility classes stop agents inventing colours.</td></tr>
+      <tr><td>API</td><td>tRPC for internal calls; REST only where an external party consumes it</td><td>End-to-end types remove a whole defect class from agent-written code.</td></tr>
+      <tr><td>Database</td><td>PostgreSQL 16 + Prisma</td><td>Row-level security for member isolation; Prisma's schema file is a readable contract for agents.</td></tr>
+      <tr><td>Projection engine</td><td>TypeScript, pure functions, no I/O, in <code>packages/engine</code></td><td>Must be callable from both server and client for instant recompute as a user edits a cell. Keep it dependency-free and property-test it.</td></tr>
+      <tr><td>Money</td><td><code>BigInt</code> paise in TypeScript; <code>BIGINT</code> in Postgres</td><td>Every derived figure here must reconcile exactly. See §3.1.</td></tr>
+      <tr><td>Auth</td><td>Per-member identity, not per-household. Passkeys preferred.</td><td>I1 and I5 both require that a household is never a single login.</td></tr>
+      <tr><td>Jobs</td><td>pg-boss or Graphile Worker on the same Postgres</td><td>Feed pulls, grant expiry, snapshot staleness checks. Avoid a second datastore for a 2–3 person team.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.1 · Money is integer paise. No exceptions.</h3>
+  <p>All monetary values are stored and computed as <code>BIGINT</code> paise. ₹10,11,00,000 is <code>101100000000</code>. There is no <code>FLOAT</code>, no <code>DECIMAL</code>, and no <code>number</code> holding rupees anywhere in the codebase.</p>
+  <p>Formatting to ₹ and to lakh/crore happens at the presentation boundary only, through a single shared formatter. Division — a joint half, a per-member share — must use a documented rounding rule and the remainder must be assigned, never dropped: <code>splitEvenly(total, n)</code> returns an array of <code>n</code> paise values that sums exactly to <code>total</code>.</p>
+  <div class="box stop">
+    <span class="lbl">Do not</span>
+    <p>Do not store rupees with two decimal places. Do not use JavaScript <code>number</code> for money even where the value looks small. Do not round for display inside the engine — the engine returns exact paise and the formatter rounds once.</p>
+  </div>
+
+  <h3>3.2 · Repository layout</h3>
+  <div class="mono">vittavaan/
+├── apps/web/                  Next.js app
+│   ├── app/(portfolio)/       Net worth, Assets and liabilities, Household
+│   ├── app/(analysis)/        Returns, Attribution, Trends and news
+│   ├── app/(planning)/        Planning, Time series, Monthly ledger,
+│   │                          Will, Gift transfer, Gift rules, Inheritance
+│   ├── app/(marketplace)/     All listings, Credit, Advisors, listing detail
+│   ├── app/(peers)/           Peers
+│   ├── app/(profile)/         Investor profile, Financial resume,
+│   │                          Connections, Settings
+│   └── app/ask/               Ask
+├── packages/engine/           Projection, amortisation, attribution.
+│                              Pure. No imports from apps/ or db/.
+├── packages/money/            BigInt paise type, splitEvenly, formatters
+├── packages/schema/           Prisma schema + generated client
+├── packages/consent/          Persona resolution, grant checks, I4 + I7 guards
+├── packages/fixtures/         The Rao household seed (§11)
+└── tests/golden/              The reconciliation suite (§12)</div>
+  <p>Two hard dependency rules for agents: <code>packages/engine</code> imports nothing but <code>packages/money</code>, and every serialisation of a member's holdings to any external consumer passes through <code>packages/consent</code>. Enforce both with an import lint rule, not a convention.</p>
+
+  <h2>4 · Data model</h2>
+  <p class="lede">Prisma-flavoured. Every money column is <code>BigInt</code> paise. Every table has <code>id uuid</code>, <code>created_at</code>, <code>updated_at</code>; those are omitted below for brevity.</p>
+
+  <h3>4.1 · Core</h3>
+  <table>
+    <thead><tr><th style="width:20%">Table</th><th style="width:30%">Key fields</th><th>Constraints and notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>household</code></td><td><code>label</code>, <code>base_currency</code></td><td>Not a legal entity. Exists only to scope roll-ups.</td></tr>
+      <tr><td><code>member</code></td><td><code>household_id</code>, <code>full_name</code>, <code>date_of_birth</code>, <code>relationship_to_primary</code>, <code>is_minor</code> (derived), <code>has_login</code>, <code>email</code>, <code>phone</code>, <code>contact_verified</code>, <code>kyc_state</code>, <code>kyc_verified_at</code>, <code>pan_hash</code>, <code>owes_nothing_claimed_at</code></td><td><code>is_minor</code> is computed from DOB, never stored. A member without a login still owns holdings; see §10.20 on guardianship.</td></tr>
+      <tr><td><code>holding</code></td><td><code>owner_member_id</code>, <code>label</code>, <code>class</code>, <code>liquidity</code>, <code>holding_type</code>, <code>purpose</code>, <code>verification</code>, <code>value_paise</code>, <code>share_numerator</code>, <code>share_denominator</code>, <code>co_owner_member_ids</code>, <code>source_account_id</code></td><td><strong>I1:</strong> one row per owner per asset. A jointly held flat is two rows, each with <code>share 1/2</code> and the other owner listed. <code>value_paise</code> is that owner's share, not the whole. <code>CHECK (share_numerator &lt;= share_denominator)</code>.</td></tr>
+      <tr><td><code>asset_group</code></td><td><code>label</code>, <code>holding_ids</code></td><td>Optional. Links the co-owner rows of one real-world asset so a UI can show the whole. Never used for arithmetic.</td></tr>
+      <tr><td><code>liability</code></td><td><code>owner_member_id</code>, <code>label</code>, <code>lender</code>, <code>original_principal_paise</code>, <code>apr_bp</code>, <code>term_months</code>, <code>started_on</code>, <code>secured_on_holding_id</code>, <code>is_interest_only</code>, <code>share_numerator/denominator</code></td><td><code>original_principal_paise</code> is the amount <em>advanced at origination</em> — the EMI basis — and is immutable. Today's outstanding is <code>outstandingAt(l, today)</code> and is never stored (I3). <code>apr_bp</code> is basis points, integer. <code>term_months</code> nullable for interest-only facilities, where <code>original_principal_paise</code> equals the drawn amount and the balance never reduces. <strong>I4:</strong> <code>secured_on_holding_id</code> binds an asset to its charge.</td></tr>
+      <tr><td><code>source_account</code></td><td><code>member_id</code>, <code>institution</code>, <code>kind</code>, <code>connection_state</code>, <code>last_synced_at</code>, <code>provider_ref</code></td><td><code>connection_state</code>: <code>live · stale · revoked · manual</code>. A holding with no <code>source_account_id</code> is by definition <code>claimed</code> (I8).</td></tr>
+      <tr><td><code>transaction</code></td><td><code>source_account_id</code>, <code>occurred_on</code>, <code>amount_paise</code>, <code>narration</code>, <code>expense_category_id</code>, <code>categorised_by</code></td><td>Signed amount: negative is money out. <code>categorised_by</code>: <code>rule · user · unset</code>. <strong>I2:</strong> these are what a past figure opens to.</td></tr>
+      <tr><td><code>valuation</code></td><td><code>holding_id</code>, <code>as_at</code>, <code>value_paise</code>, <code>verification</code>, <code>basis</code></td><td>Append-only history. The holding's current value is the latest row. Property revaluations are <code>claimed</code> until a transaction proves otherwise.</td></tr>
+      <tr><td><code>acquisition_cost</code></td><td><code>holding_id</code>, <code>kind</code>, <code>amount_paise</code>, <code>incurred_on</code></td><td><code>kind</code>: <code>making_charge · gst · stamp_duty · registration · brokerage · legal · other</code>. Powers the Cost basis tab. Never netted into <code>value_paise</code>.</td></tr>
+      <tr><td><code>tranche</code></td><td><code>holding_id</code>, <code>quantity</code>, <code>unit</code>, <code>purity</code>, <code>rate_paise_per_unit</code>, <code>acquired_on</code></td><td>For anything bought by weight. <code>unit</code>: <code>gram · ounce</code>. <code>purity</code>: <code>22K · 24K · 999 · 925</code>. Break-even is derived (§5.4).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 · Planning</h3>
+  <table>
+    <thead><tr><th style="width:20%">Table</th><th style="width:30%">Key fields</th><th>Constraints and notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>expense_category</code></td><td><code>label</code>, <code>tier</code>, <code>periodicity</code></td><td><code>tier</code>: <code>fixed · committed · discretionary</code> — the only split that makes a cutting-back conversation possible. <code>periodicity</code>: <code>monthly · quarterly · annual · irregular</code>.</td></tr>
+      <tr><td><code>projection_assumption</code></td><td><code>holding_id</code> or <code>liability_id</code>, <code>scenario</code>, <code>growth_bp</code></td><td><code>scenario</code>: <code>conservative · moderate</code>. The displayed line is the midpoint; the band is the two.</td></tr>
+      <tr><td><code>intent</code></td><td><code>member_id</code>, <code>holding_id</code> or <code>liability_id</code>, <code>period</code>, <code>amount_paise</code>, <code>direction</code>, <code>state</code>, <code>matched_transaction_id</code>, <code>declared_at</code>, <code>confirmed_at</code></td><td><strong>I6:</strong> <code>state</code> is a strict machine (§6.2). <code>confirmed_at</code> may only be set by a user action, never by a job.</td></tr>
+      <tr><td><code>snapshot</code></td><td><code>member_id</code>, <code>label</code>, <code>assumptions_json</code>, <code>intents_json</code>, <code>ledger_hash</code>, <code>is_working_plan</code>, <code>created_at</code></td><td>Partial unique index so at most one <code>is_working_plan</code> per household. <code>ledger_hash</code> is a stable hash of all holding and liability values at save time; staleness is <code>hash ≠ current</code> (§6.3).</td></tr>
+      <tr><td><code>goal</code></td><td><code>member_id</code>, <code>label</code>, <code>target_paise</code>, <code>target_date</code>, <code>funded_by_holding_ids</code></td><td>Goals are funded by named holdings, never by a notional pot. A holding may fund more than one goal; over-commitment must be surfaced, not blocked.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 · Disclosure</h3>
+  <table>
+    <thead><tr><th style="width:20%">Table</th><th style="width:30%">Key fields</th><th>Constraints and notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>persona</code></td><td><code>member_id</code>, <code>label</code>, <code>status</code>, <code>field_visibility</code> (jsonb), <code>listed_in_directory</code></td><td><code>field_visibility</code> maps each disclosable field to <code>shown · hidden · band · ratio · indicator</code> — resolution, not on/off. <code>status</code>: <code>draft · live · retired</code>. A draft is visible only to its owner.</td></tr>
+      <tr><td><code>disclosable_field</code></td><td><code>key</code>, <code>label</code>, <code>allowed_resolutions</code>, <code>integrity_group</code></td><td>Reference table, seeded. <code>integrity_group</code> implements <strong>I4</strong>: fields in the same group cannot be split across shown/hidden.</td></tr>
+      <tr><td><code>access_grant</code></td><td><code>grantor_member_id</code>, <code>recipient</code> (member or external), <code>persona_id</code>, <code>scope</code>, <code>granted_at</code>, <code>expires_at</code>, <code>revoked_at</code>, <code>last_opened_at</code>, <code>open_count</code></td><td><strong>I5:</strong> <code>expires_at</code> is non-null except for explicitly standing grants, which carry <code>reconfirm_due_at</code>. Revocation is immediate and notifies the recipient.</td></tr>
+      <tr><td><code>access_request</code></td><td><code>requester</code>, <code>target_member_id</code>, <code>requested_fields</code>, <code>state</code>, <code>expires_at</code></td><td><code>state</code>: <code>pending · granted · declined · lapsed</code>. Auto-lapses at 30 days. No default grant (§6.1).</td></tr>
+      <tr><td><code>access_event</code></td><td><code>grant_id</code>, <code>actor</code>, <code>opened_at</code>, <code>fields_read</code></td><td>Append-only. Powers read receipts, which run in both directions and cannot be disabled while a grant is live.</td></tr>
+      <tr><td><code>investor_profile</code></td><td><code>member_id</code>, <code>risk_answers</code> (jsonb), <code>capacity_paise</code>, <code>horizon_years</code>, <code>excluded_classes</code></td><td>Per member. There is no household-level risk profile; see §10.20.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5 · Derived figures</h2>
+  <p class="lede">Every formula here lives in <code>packages/engine</code> as a pure function with the name given. Nothing below is ever stored (I3). Where a screen shows one of these numbers, it calls this function.</p>
+
+  <h3>5.1 · Amortisation — <code>outstandingAt(liability, date)</code></h3>
+  <p>One function serves the Monthly ledger, the Time series and the Credit screen, so they cannot disagree. For a standard reducing-balance loan with monthly compounding, where <code>P</code> is <code>original_principal_paise</code>, <code>n</code> is <code>term_months</code> and <code>m</code> is whole months elapsed since <code>started_on</code>:</p>
+  <div class="mono">i     = apr_bp / 10000 / 12                    // monthly rate
+emi    = P · i · (1+i)^n / ((1+i)^n − 1)       // P = original_principal_paise
+bal(m) = P · (1+i)^m − emi · ((1+i)^m − 1) / i // outstanding after m payments
+interest_remaining = emi · (n − m) − bal(m)</div>
+  <p>Interest-only facilities (<code>is_interest_only</code>, <code>term_months</code> null): <code>emi = P · i</code>, <code>bal(m) = P</code> for all <code>m</code>. These amortise nothing, and the UI must say so rather than show a payoff date.</p>
+  <div class="box stop">
+    <span class="lbl">The distinction G12 depends on</span>
+    <p><code>original_principal_paise</code> is what the lender advanced and what the EMI is computed from. It is <strong>not</strong> what the household owes today. The balance-sheet liability — the figure that appears on Net worth, rolls into G2, and reconciles across every screen — is always the derived <code>outstandingAt(l, today)</code>, which for any loan with payments in progress is strictly less than the original principal.</p>
+    <p>Conflating the two gives either a wrong EMI or a wrong balance sheet. The fixture in §11 therefore states both columns, and §12's G12 asserts the derived column.</p>
+  </div>
+  <p>Balances must never cross zero. Prepayments arrive as confirmed intents and recompute the schedule from that month forward; the function takes an optional ordered list of prepayments.</p>
+
+  <h3>5.2 · Projection — <code>projectHolding(holding, assumption, year)</code></h3>
+  <div class="mono">value(y) = value_now · (1 + growth_bp/10000) ^ (y − currentYear)</div>
+  <p>Applies only to years strictly after the current one. For the current year and earlier, the engine returns the recorded valuation and the caller must render it read-only (I2). A confirmed intent on a period overrides the computed value for that period and all subsequent compounding starts from the overridden figure.</p>
+  <p>The displayed line is the midpoint of the conservative and moderate scenarios; the band is the interval between them. Never plot a single scenario as though it were the forecast.</p>
+
+  <h3>5.3 · Passive income and coverage</h3>
+  <div class="mono">yieldRate(y)   = 0.021 + 0.014 · clamp((y − now) / (horizonEnd − now), 0, 1)
+passive(y)     = totalAssets(y) · yieldRate(y)
+expense(y)     = expenseNow · (1 + inflation_bp/10000) ^ (y − now)
+coverage(y)    = passive(y) / expense(y)
+crossover(k)   = min{ y : passive(y) ≥ (expense(y) + emiTotal(y)) · k }</div>
+  <p>Three crossover years are reported, never one: <code>k = 1</code> on expense alone, <code>k = 1</code> on expense plus EMIs, and <code>k = 1.2</code> on expense plus EMIs. The product does not decide which of the three counts as freedom.</p>
+  <div class="box warn">
+    <span class="lbl">Surface the assumption, not just the answer</span>
+    <p>The yield ramp from 2.1% to 3.5% moves every crossover year by more than a decade if held flat. It must be visible and editable on screen, adjacent to the result it produces. A crossover year presented without its yield assumption is a false precision.</p>
+  </div>
+
+  <h3>5.4 · Cost basis and break-even — <code>break_even(tranche)</code></h3>
+  <div class="mono">total_paid = metal_cost + Σ acquisition_cost
+break_even = total_paid / quantity        // paise per unit
+profit     = quantity · current_rate − total_paid</div>
+  <p>Acquisition costs are shown as their own column and never netted into value. A tranche may show a loss while the underlying commodity is at a record; that is the point of the screen and must not be smoothed.</p>
+
+  <h3>5.5 · Attribution — <code>attribute(period, basis)</code></h3>
+  <div class="mono">contribution_i  = weight_i(start) · return_i(period)
+Σ contribution_i = portfolioReturn(period)     // must hold exactly
+allocation      = cumRet − selection + fees    // derived, not stored
+</div>
+  <p>The contribution column must sum to the total row shown beneath it. On multi-year windows the table shows cumulative figures and the card above shows the annualised rate, each labelled; they are deliberately different numbers. Allocation is derived from the total so the decomposition cannot drift from the headline.</p>
+  <p>Sector exposure is a look-through: direct holdings and fund holdings are counted together so a position held twice appears once. Fund disclosures are monthly, so a timing residual is published as its own line rather than spread silently across sectors.</p>
+
+  <h3>5.6 · Giftability — <code>giftability(holding, donor)</code></h3>
+  <p>Returns one of four states with a named obstacle. This is the ownership check on Gift rules, and it is the clearest expression of I1.</p>
+  <table>
+    <thead><tr><th style="width:18%">State</th><th style="width:32%">Condition</th><th>Example obstacle</th></tr></thead>
+    <tbody>
+      <tr><td><code>alone</code></td><td>Donor is sole owner, unpledged, transferable</td><td>—</td></tr>
+      <tr><td><code>with_co_owner</code></td><td>Donor's share &lt; 1; co-owner must join the deed</td><td>Manoj must join the deed</td></tr>
+      <tr><td><code>not_donors</code></td><td><code>owner_member_id ≠ donor</code></td><td>Wrong owner — theirs to give, not yours</td></tr>
+      <tr><td><code>blocked</code></td><td>Pledged, statutorily barred, not yet owned, entity-held, or nominee-only</td><td>Pledged · lender NOC required</td></tr>
+    </tbody>
+  </table>
+  <p>Group subtotals must sum, over <em>distinct</em> assets, to total household assets. A jointly held asset appears in exactly one group.</p>
+
+  <h2>6 · State machines</h2>
+
+  <h3>6.1 · Access request and grant</h3>
+  <div class="mono">access_request:  pending ──user grants──▶ granted ──▶ creates access_grant
+                 pending ──user declines─▶ declined
+                 pending ──30 days───────▶ lapsed        (I5: no grant)
+
+access_grant:    active ──expires_at reached──▶ expired
+                 active ──grantor revokes─────▶ revoked   (immediate, recipient notified)
+                 active ──reconfirm overdue───▶ suspended ──user reconfirms──▶ active
+                                                          └─no response 30d──▶ expired</div>
+  <p>Transitions that must not exist: <code>pending → granted</code> by timeout; <code>expired → active</code> without a new request; any transition triggered by the recipient. Revocation does not delete <code>access_event</code> history, and the UI must state that revoking does not unsee.</p>
+
+  <h3>6.2 · Intent</h3>
+  <div class="mono">declared ──feed produces candidate──▶ matched ──USER confirms──▶ confirmed
+declared ──user edits/deletes───────▶ declared / removed
+matched  ──user rejects match───────▶ declared   (candidate discarded, intent stands)
+confirmed ──later correction────────▶ superseded (audit row retained)</div>
+  <div class="box stop">
+    <span class="lbl">I6 · The transition that must not exist</span>
+    <p><code>matched → confirmed</code> by any automated process, however confident the match. An exact-amount, exact-date, exact-account match is still only a candidate. The user confirms.</p>
+  </div>
+
+  <h3>6.3 · Snapshot staleness</h3>
+  <div class="mono">on save:     ledger_hash = H(all holding + liability values)
+on read:     fresh   if ledger_hash == H(current)
+             stale   if ledger_hash != H(current)</div>
+  <p>A stale snapshot is flagged and offered a re-run. It is never silently recalculated: recalculating without telling the user makes it a different plan wearing the same name. Exactly one snapshot per household may be <code>is_working_plan</code>.</p>
+
+  <h3>6.4 · Journey gates</h3>
+  <p>There is a suggested order — register, tell us, KYC, add what you own or owe, first look — but no enforced sequence. Steps are gated by dependency only, and the member may move between them freely. The journey renders as a checklist that can be revisited, not a wizard that must be completed.</p>
+  <table>
+    <thead><tr><th style="width:18%">Capability</th><th style="width:30%">Requires</th><th>Never requires</th></tr></thead>
+    <tbody>
+      <tr><td>Save anything</td><td><code>member.contact_verified</code> — one of email or phone confirmed by code</td><td>KYC, a profile, a linked account</td></tr>
+      <tr><td>Profile and goals</td><td>Registration</td><td>KYC. Any step, any time, fully skippable</td></tr>
+      <tr><td>Manual holding (<code>claimed</code>)</td><td>Registration</td><td>KYC</td></tr>
+      <tr><td>Account aggregator consent</td><td><code>kyc_state = verified</code></td><td>A profile</td></tr>
+      <tr><td>Document match (<code>filed</code>)</td><td><code>kyc_state = verified</code>; document name and PAN match KYC</td><td>—</td></tr>
+      <tr><td>Independent corroboration (<code>attested</code>)</td><td><code>kyc_state = verified</code> for bureau and registry lookups</td><td>—</td></tr>
+      <tr><td>Grant access to anyone</td><td><code>kyc_state = verified</code></td><td>—</td></tr>
+      <tr><td>Net worth, first look</td><td>At least one holding of any level. Labelled "assets recorded" until liabilities exist or a nil declaration is made</td><td>Any verified holding. With none, it renders and says none are verified</td></tr>
+    </tbody>
+  </table>
+  <div class="mono">kyc_state:  not_started ──start──▶ in_progress ──pass──▶ verified ──expiry──▶ expired
+                                        └──fail──▶ failed (reason shown) ──retry──▶ in_progress
+member.contact_verified: false ──code confirmed on email or phone──▶ true</div>
+  <p>A gated action attempted too early explains the gate in one line and offers the alternative — typing a claim instead of linking — rather than a dead end. A minor member's KYC runs through a guardian.</p>
+
+  <h2>7 · API contracts</h2>
+  <p class="lede">tRPC routers. Shapes given in TypeScript. All money is <code>bigint</code> paise over the wire as a string.</p>
+  <div class="mono">ledger.holdings({ memberId?, groupBy? })
+  → { holdings: Holding[], groups: { key, label, subtotal, weakestVerification }[],
+      totals: { assets, liabilities, net }, asOf: ISODate }
+
+ledger.explain({ holdingId, period })                       // I2
+  → { value, transactions: Transaction[], movements: { reason, amount }[],
+      verification, sourceAccount }
+
+projection.run({ memberId, scenario?, intents?, assumptions? })
+  → { years: { year, assets, liabilities, net, passive, expense,
+               readOnly: boolean }[],
+      band: { year, low, high }[], crossovers: { k, year }[] }
+
+projection.saveSnapshot({ label, assumptions, intents })
+  → { snapshotId, ledgerHash }
+
+projection.compare({ aId, bId })
+  → { deltas: { metric, a, b, difference }[], note?: string }
+
+intent.declare({ target, period, amountPaise, direction })
+  → { intentId, state: 'declared' }
+intent.confirmMatch({ intentId, transactionId })            // I6: user-invoked only
+  → { intentId, state: 'confirmed' }
+
+month.summary({ month })
+  → { income: Line[], expenses: Line[], debtService: Line[], investments: Line[],
+      net: bigint, trailingAverage: bigint, variance: bigint,
+      uncategorised: Transaction[] }
+
+consent.resolve({ personaId, viewerId })                    // I4 + I7 enforced here
+  → { fields: { key, resolution, value? }[], withheld: string[] }
+
+consent.grant({ personaId, recipient, scope, expiresAt })
+  → { grantId }
+consent.revoke({ grantId }) → { revokedAt }</div>
+  <div class="box">
+    <span class="lbl">The one endpoint to get right</span>
+    <p><code>consent.resolve</code> is the only path by which any member's figures leave the system toward another party. It must enforce I4 (integrity groups) and I7 (no commerce read model) internally, so that no caller can bypass them. Every other read of another member's data is a bug.</p>
+  </div>
+
+  <h2>8 · Screen specifications</h2>
+  <p class="lede">Twenty-eight screens: register, checklist, KYC and onboarding, then six sections. Each carries its purpose, the data it reads, testable acceptance criteria, and the states that must be built. <span class="tag" style="color:#2E7D4F">AC</span> items are the acceptance tests; a screen is not done until each passes.</p>
+
+  <h3>Onboarding</h3>
+  <div class="scr">
+    <h4>8.0a · Register &nbsp;· &nbsp;8.0b · Setup checklist &nbsp;· &nbsp;8.0c · KYC</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Register accepts email, phone or both; one must be confirmed by code before anything is saved (§6.4). Nothing about money is asked.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The checklist shows all five steps with live state, any order, each with its gate stated in one line. It is revisitable from Settings.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> KYC takes PAN plus Aadhaar OTP or video KYC; renders not started, in progress, name mismatch, failed with reason, and verified. A name mismatch asks the member to decide and never guesses.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Only the result, the verified name and a masked PAN are stored. No Aadhaar number is retained.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Connections shows the KYC gate until verified and still allows adding holdings by hand as claims.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.0 · Onboarding</h4>
+    <p><strong>Purpose.</strong> The first screen after sign-up. Builds the member's profile — about you, places, investor profile, goals — with nothing mandatory.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every step can be skipped, and "Skip setup" is visible on every step. The primary button reads "Skip for now" until something is entered.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Places are multi-select with free-text additions. Known places show housing, travel and climate notes labelled as general patterns; unknown places say costs will be learned from spending.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Five presets plus "My own mix" and "None of these". One colour per asset class, identical on the cards, the key and the explanation panel.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A custom mix may total less or more than 100%; the screen says so and never blocks.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Answers write to the same <code>investor_profile</code> and <code>goal</code> rows that Investor profile and Planning read. A goal named here appears in Planning immediately; removing it in Planning removes it from the profile. There is no second copy.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A goal with no amount or date is stored as declared, not rejected, and Planning shows it as "needs an amount and date".</p>
+    <p><strong>States.</strong> Everything skipped; a returning member editing earlier answers; "not sure yet" on goals; a custom goal added in Planning.</p>
+  </div>
+
+  <h3>Portfolio</h3>
+
+  <div class="scr">
+    <h4>8.1 · Net worth</h4>
+    <p><strong>Purpose.</strong> The household's position today, and what moved it. The screen a member opens first and most often.</p>
+    <p><strong>Reads.</strong> <code>ledger.holdings</code> grouped by class; <code>valuation</code> history for the movement line.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Assets, liabilities and net reconcile to §12 exactly: ₹10,11,00,000 / ₹3,64,00,000 / ₹6,47,00,000.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Six class rows sum to total assets; each row's share sums to 100% after the documented rounding rule.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The scope label states the basis and the member count. A figure without a stated basis fails review.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every aggregate shows the weakest verification level among its constituents (I8).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> <strong>Empty:</strong> with no holdings the figure renders as "—", never ₹0, with the three ways to add (link, document, tell us) and outlines of what will appear. It lists what is already known from the profile.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> <strong>Partial:</strong> with assets but no liabilities entered, the headline is "Assets recorded so far", not net worth. It becomes net worth only once liabilities are added or the member states they owe nothing — which is stored as a <code>claimed</code> nil-liability declaration, reversible, and surfaced if a feed later finds a loan.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Partial also shows the verified share of what is recorded, lists every class as in or "not added" (never omitted), names known gaps, and withholds month-on-month change, allocation-versus-profile and passive coverage until there is enough data. Class counts are derived from the rows.</p>
+    <p><strong>States.</strong> Empty; partial with no liabilities; partial with a nil-liability declaration; one stale connection; a class with zero holdings; a month with no movement.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.2 · Assets and liabilities</h4>
+    <p><strong>Purpose.</strong> The canonical ledger. Every figure elsewhere in the product traces here.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Sub-rows sum to their group; groups sum to the total. No displayed subtotal may be a hardcoded literal.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Jointly held assets appear at the owner's share with the co-owner named (I1).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every past figure opens its transactions and movement reasons (I2). No cell is editable for the current month or earlier.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Liabilities show outstanding from <code>outstandingAt</code>, never a stored column (I3).</p>
+    <p><strong>States.</strong> Unverified property estimate; holding with no source account; a class present but empty; a co-owner outside the household.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.3 · Household</h4>
+    <p><strong>Purpose.</strong> The same wealth, by person. Three tabs: Members, Liquidity, Income.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Per-member cards show own portfolio and, separately, the figure including their share of joint assets. Both are labelled.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The six member totals sum to household assets with no double counting of joint holdings (I1) — the single most important test in the suite.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Scope chips (Everyone, per member, Ananya + Manoj, the children) each recompute every figure on the tab.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A member with no login and no holdings still appears.</p>
+    <p><strong>States.</strong> Single-member household; a minor member; a member who has revoked their consent to roll up.</p>
+  </div>
+
+  <h3>Analysis</h3>
+
+  <div class="scr">
+    <h4>8.4 · Returns</h4>
+    <p><strong>Purpose.</strong> Money-weighted and time-weighted return against a benchmark, over five years.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> XIRR and TWRR are both shown and both labelled; the page states which question each answers.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Contribution column sums to the headline return exactly (§5.5).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The share of the return resting on <code>claimed</code> valuations is stated, with the figure excluding them.</p>
+    <p><strong>States.</strong> Under twelve months of history; a class held for part of the window; no benchmark data for a period.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.5 · Attribution</h4>
+    <p><strong>Purpose.</strong> What drove the return — by class, by sector look-through, by holding. Four windows, two benchmarks.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> On every window, the contribution column sums to that window's total row.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> On multi-year windows the table is cumulative and the card is annualised, each explicitly labelled.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Allocation + selection − fees equals the period total, computed not stored.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Sector look-through counts a position held both directly and via a fund once, and publishes the timing residual as its own row.</p>
+    <p><strong>States.</strong> A fund with no published holdings; a negative-contribution class; a window shorter than a holding's life.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.6 · Trends and news</h4>
+    <p><strong>Purpose.</strong> A feed filtered by the ledger. Anything that cannot be traced to a holding is dropped, and the count dropped is shown.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every item states the exposure it reaches the household through, in rupees. An item with no traceable exposure cannot render.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Four filters — holdings, sectors, macro, not-held — and the not-held set is populated deliberately, because absence is a position.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> No item carries a recommendation, a rating or a link to transact (§ What it is not).</p>
+    <p><strong>States.</strong> No items pass the filter this week; a holding with no sector classification; an item touching both an asset and a liability.</p>
+  </div>
+
+  <h3>Planning</h3>
+
+  <div class="scr">
+    <h4>8.7 · Planning · Goals and Calculators</h4>
+    <p><strong>Purpose.</strong> Goals funded by named holdings; calculators that open with the household's own figures and save back with their assumptions attached.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A goal names the holdings funding it. Over-commitment of one holding across goals is surfaced, not blocked.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A calculator result saved to a goal stores the assumptions used and shows them on reopen.</p>
+    <p><strong>States.</strong> Goal with no funding holdings; goal already met; target date in the past.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.8 · Time series <span class="tag" style="color:#8F6414">core</span></h4>
+    <p><strong>Purpose.</strong> The projection engine's surface. 2022 to 2050, every holding as a row, four tabs: Trajectory, Passive income, Snapshots, Cost basis.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The current-year column equals the canonical ledger exactly. A projection that does not tie to today's balance sheet is rejected.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Columns up to the current year are read-only and every cell opens its transactions (I2). Later columns accept a typed intent.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Six grouping axes — class, liquidity, owner, type, purpose, verification — each regroup without changing any total.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Editing one growth rate recomputes the line, the band, all crossover years and the totals in a single pass, under 100 ms for 40 rows × 29 years.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Liability rows amortise from <code>outstandingAt</code>, the same function the Monthly ledger and Credit call.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Saving a snapshot freezes assumptions and a ledger hash; a stale one is flagged, never silently recalculated (§6.3).</p>
+    <p><strong>States.</strong> A holding with no history before the ledger begins; an empty row with a line on what would populate it; an intent the feed never confirms; a rate typed as implausible; the window scrubbed past the projection end; two snapshots compared.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.9 · Monthly ledger <span class="tag" style="color:#8F6414">core</span></h4>
+    <p><strong>Purpose.</strong> The operating month against its own trailing three-month average. Four tabs: The month, Household cost, Debt service, Transactions.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> There is no forward budget anywhere on this screen. The comparator is the trailing average only.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A negative month renders as negative in the headline. Net figures must not pass through an absolute-value formatter.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> 22 expense categories in three tiers, with quarterly and annual rollups that sum from the monthly cells.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every loan shows outstanding principal beside its EMI, both from <code>outstandingAt</code>. Interest-only facilities show no payoff date.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Uncategorised transactions are listed as needing a category rather than guessed into one.</p>
+    <p><strong>States.</strong> A month with no annual items; an unnamed UPI transaction; an inward transfer that could be a gift or a household contribution; a cash withdrawal no feed can explain; a month where debt service exceeds income.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.10–8.13 · Transfer mechanics · shared requirements</h4>
+    <p><strong>Purpose.</strong> Four screens sharing one dated Planning timeline so the section reads chronologically. The criteria below apply to all four; each screen's own criteria follow.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A dated spine appears on all four, marking today and labelling every later step as projected.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> "A nominee is not a beneficiary" is explained in exactly one place — Gift rules — and the other three link to it. Two differing explanations is a defect.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Gift rules carries two distinct relationship lists: income tax (national, seven categories) and stamp duty (state, shorter). The state is selectable and every duty figure on the screen follows the selection.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The ownership check shows an Owner column and groups by who can sign: alone, with a co-owner, another member's, blocked. Group subtotals sum over distinct assets to total household assets (§5.6).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Relationships stated on any screen match the <code>member</code> table. A hypothetical relationship nobody in the household occupies must be labelled as such.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Clubbing is stated where it applies: income on assets gifted to a spouse or minor child returns to the donor's slab.</p>
+    <p><strong>States, all four.</strong> A nomination contradicting the will; a deceased nominee; an asset with two obstacles at once; a co-owner who also uses the product.</p>
+
+    <h4 style="margin-top:16pt">8.10 · Will</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A bequest naming an asset the testator no longer owns renders as a prominent contradiction, not a silent empty clause — stating what the clause was, what happened to the asset, and which instrument actually governs it now.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Nomination and bequest are shown as two columns that may legitimately disagree, with the will's precedence stated and the demat exception flagged as contested rather than settled.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Each clause links to the holding it disposes of, or is marked as pointing at nothing.</p>
+    <p><strong>States.</strong> A will older than the current ledger; a clause with no matching holding; no will recorded at all, in which case intestate succession is stated.</p>
+
+    <h4 style="margin-top:16pt">8.11 · Gift transfer</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Donor and donee panels state the relationship <em>from the receiver's side</em>, because that is the direction the tax test runs.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Cost base and holding period carry across to the donee and are shown as doing so; the donor's acquisition date governs long-term status.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A non-party whose position is materially affected — a spouse who is a Class I heir — is named, with the effect on them stated and no implication that their consent is required when it is not.</p>
+    <p><strong>States.</strong> Deed in draft; duty computed but unpaid; registration pending; a gift of an asset the donor only partly owns.</p>
+
+    <h4 style="margin-top:16pt">8.12 · Gift rules</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Two distinct relationship lists: income tax (national, seven categories) and stamp duty (state, shorter). The state is selectable and <em>every</em> duty figure on the screen follows the selection — headline, rule cards, table and picker alike.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The ownership check shows an Owner column and groups by who can sign: alone, with a co-owner, another member's, blocked. Group subtotals sum over distinct assets to total household assets (§5.6, G6).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Relationships match the <code>member</code> table. A relationship nobody in the household occupies is labelled hypothetical.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Clubbing is stated where it applies: income on assets gifted to a spouse or minor child returns to the donor's slab.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The exemptions that ignore relationship entirely — own marriage, succession, contemplation of death, assets outside specified movable property — are listed separately from the relationship matrix.</p>
+    <p><strong>States.</strong> A state with no relative concession; a holding blocked for two reasons; a recipient outside every named category.</p>
+
+    <h4 style="margin-top:16pt">8.13 · Inheritance</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every figure on the screen is stamped projected, with the scenario's date stated, and the page says plainly that none of it has happened. A reader must not be able to mistake the rehearsal for a record.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The estate reconciles to the projected ledger at the scenario date, not to today's, and says which it is using.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Nominee-versus-will is not re-explained here; it links to §8.12's canonical explanation.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Cost base carries through unchanged — India has no estate duty and no step-up on death — and the screen states the consequence for a sale decades later.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The settlement timeline distinguishes what a nomination releases in weeks from what the will settles in months.</p>
+    <p><strong>States.</strong> No will, so intestate rules apply; an heir who predeceased; an asset already gifted before the scenario date and therefore absent from the estate.</p>
+
+    <div class="box stop">
+      <span class="lbl">Legal posture</span>
+      <p>These screens explain how rules read so a family knows what to ask. They are not advice, they must say so, and they must never state a settled answer where the law is unsettled. Every rate and threshold needs a review owner and a review date; put both in the code as data, not in copy.</p>
+    </div>
+  </div>
+
+  <h3>Marketplace</h3>
+
+  <div class="scr">
+    <h4>8.14–8.18 · Marketplace · shared requirements</h4>
+    <p><strong>Purpose.</strong> What exists and what it costs. Never what to buy. These two criteria bind every Marketplace surface.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> No ranking, no score, no "recommended for you", no default sort that implies preference, on any Marketplace surface.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> No Marketplace query reads the consent subsystem, and no grantee's identity reaches a pricing surface (I7). Verify by static import check (G19) as well as at runtime.</p>
+
+    <h4 style="margin-top:16pt">8.14 · All listings</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Listings are filterable and sortable on stated attributes only; the default order is explicitly neutral and labelled as such.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Each row shows the cost of holding the thing, not only its headline return.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A listing the household already holds is marked as held, with the existing exposure shown, so a second purchase is a conscious decision.</p>
+    <p><strong>States.</strong> No listings match the filter; a listing whose data is stale; a category with nothing in it.</p>
+
+    <h4 style="margin-top:16pt">8.15 · Listing detail</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Acquisition costs are shown as their own line, never netted into value (§5.4), with the total cost of entering stated as a share of the price.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The verification level of every figure is shown; an unverified valuation says who supplied it and when.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Where the household already holds the asset, the page shows the household's own cost base and break-even alongside the current price, and does not present the difference as a recommendation.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> No transact affordance. The page ends in information, not an action.</p>
+    <p><strong>States.</strong> No verified valuation; no acquisition costs recorded; an asset the household holds jointly; an asset under a charge.</p>
+
+    <h4 style="margin-top:16pt">8.16 · Stamp collection · illiquid holding detail</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A holding recorded at cost is labelled <code>claimed</code> and shows no implied market value. An absent valuation renders as absent, never as zero and never as cost-equals-value.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The page states what a real valuation would require — a named valuer, a date, a basis — and who would have to commission it.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Item-level records roll up to the holding total shown on the ledger, and the count of unvalued items is stated.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The holding's contribution to household net worth carries the same <code>claimed</code> level wherever it appears (I8).</p>
+    <p><strong>States.</strong> No items catalogued; items catalogued but unvalued; a valuation older than a stated staleness threshold; an item disposed of.</p>
+
+    <h4 style="margin-top:16pt">8.17 · Credit</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> States whose figures these are — individual applicant or household basis — on its face, and which of the two the lender will actually assess.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Existing debt service is shown from <code>outstandingAt</code>, reconciling to G2 and to the Monthly ledger's debt tab.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Any indicative pricing is labelled indicative, with the inputs it used listed, and is computed from public criteria rather than from anything the user disclosed to a person (I7).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Where a lender-facing persona would apply, the screen states that a lender view cannot be trimmed (I4) and links to §8.19's grid.</p>
+    <p><strong>States.</strong> Thin file; a member with no credit history; an existing facility with no payoff date; debt service above a threshold the screen names rather than hides.</p>
+
+    <h4 style="margin-top:16pt">8.18 · Advisors</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every advisor entry states its fee basis in full — flat, percentage of assets, commission, or a combination — and where commission applies, that it is paid by the product rather than by the household.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Registration status and registration number are shown, with the date last checked. An unverifiable registration renders as unverified, not omitted.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> No ranking, rating, star score or "best match". Ordering is neutral and stated.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Engaging an advisor creates a scoped, expiring grant through the normal consent flow (§6.1) — never a standing full-read grant, and never one created by the advisor's request alone (I5).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> An advisor who has been revoked appears with that history intact, since revoking does not unsee.</p>
+    <p><strong>States.</strong> No advisors listed for a region; a registration lapsed since last check; an advisor who requested access and was declined; an advisor whose grant has expired.</p>
+  </div>
+
+  <h3>Peers</h3>
+
+  <div class="scr">
+    <h4>8.19 · Peers <span class="tag" style="color:#8F6414">differentiator</span></h4>
+    <p><strong>Purpose.</strong> Four tabs: Your circle (consent-based views of real people), Public investors (public-record disclosures), Your personas (the permission grid), Consent ledger (every grant both ways).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Consent is never made symmetric. A member may hold a grant without giving one, and the product must never require reciprocity (I5).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The permission grid renders each field at its resolution — shown, hidden, band, ratio, indicator — not as a checkbox.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The grid refuses to save a persona that shows an asset while hiding a liability charged against it (I4), with the reason named.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The consent ledger shows both directions, an expiry per grant, and read receipts that run both ways. Revoked grants remain on the record.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Any public-investor card carrying a real person's name shows only figures from a public filing. Illustrative figures may only appear on an unnamed archetype.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every card states its coverage — the share of that publisher's wealth the disclosure represents — and the hero statistic is computed from the cards, not authored.</p>
+    <p><strong>States.</strong> A grantor who is a minor; a grantee who is an institution; a grant expiring within 90 days; a revoked grant; a publisher who discloses nothing numeric; a deceased publisher whose filings have stopped.</p>
+  </div>
+
+  <h3>Profile</h3>
+
+  <div class="scr">
+    <h4>8.20 · Investor profile</h4>
+    <p><strong>Purpose.</strong> Six steps: risk appetite, capacity, horizon, exclusions, the profile itself, and what the member discloses.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Each adult answers their own. There is no household-level risk profile, and the screen says why.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> An excluded class stops further allocation to it; it does not sell what is already held, and the copy says so.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Step 6 states the default offered to each kind of requester, and the default for anyone unengaged is nothing (I5).</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> A minor's data moves to their own record at 18, prompting both parties separately and accepting either answer.</p>
+    <p><strong>States.</strong> Incomplete profile; a member who declines to answer; a profile contradicted by the actual portfolio.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.21 · Financial resume &nbsp;· &nbsp;8.22 Connections &nbsp;· &nbsp;8.23 Settings</h4>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> The resume states whose scope it covers — individual or household — on its face.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Connections shows each source account's state and last sync, and a stale connection is visible rather than silently serving old data.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Settings can revoke any grant and disconnect any account, both taking effect immediately.</p>
+  </div>
+
+  <div class="scr">
+    <h4>8.24 · Ask</h4>
+    <p><strong>Purpose.</strong> A floating entry point on every screen, answering questions against the household's own ledger.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Present on all 23 other screens and returns the user to where they came from.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Every answer cites the holdings and periods it drew on, and links to them.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Refuses to answer beyond the ledger's coverage rather than inferring, and says which figures are <code>claimed</code>.</p>
+    <p class="ac"><span class="tag" style="color:#2E7D4F">AC</span> Never recommends a product or an action.</p>
+  </div>
+
+  <h2>9 · Universal screen requirements</h2>
+  <p class="lede">These apply to every screen and do not need restating per ticket. A screen missing any of them is not done.</p>
+  <table>
+    <thead><tr><th style="width:24%">Requirement</th><th>What it means concretely</th></tr></thead>
+    <tbody>
+      <tr><td>Scope label</td><td>Every screen showing money states whose money, on what basis, in the breadcrumb. A figure without a stated basis is a defect.</td></tr>
+      <tr><td>Verification surfaced</td><td>Every figure or aggregate carries its level; aggregates show the weakest constituent (I8).</td></tr>
+      <tr><td>Empty state with a reason</td><td>An empty row or section says what would populate it. Absence is information, not a gap to hide.</td></tr>
+      <tr><td>Loading</td><td>Skeletons that match the final layout's dimensions. No layout shift on arrival.</td></tr>
+      <tr><td>Error</td><td>Names the failing source account or service and what still works. Never a whole-screen failure for one stale feed.</td></tr>
+      <tr><td>Stale data</td><td>If any constituent source is stale, the screen says so and gives the age.</td></tr>
+      <tr><td>No orphan subtotals</td><td>Every displayed subtotal is computed from the rows above it. A literal subtotal fails review.</td></tr>
+      <tr><td>Table integrity</td><td>Every body row has the same cell count as its header. Identifying columns carry a minimum width so an added column overflows visibly rather than collapsing the label.</td></tr>
+      <tr><td>Accessibility</td><td>Text 4.5:1 minimum; tables with proper headers and scope; full keyboard operation; no colour-only status.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>10 · Account aggregator: both paths</h2>
+  <p class="lede">The source of live data is undecided, so the data layer must keep both routes open. This is the single largest architectural risk in the project.</p>
+  <p>In India, reading a user's financial accounts through the Account Aggregator framework requires a relationship with a licensed AA and registration as a Financial Information User. That is a commercial and regulatory undertaking with a lead time measured in months, not an API key. The PRD therefore specifies an interface, not a vendor.</p>
+  <div class="mono">interface FeedProvider {
+  linkAccount(memberId, institution): Promise&lt;SourceAccount&gt;
+  fetchTransactions(accountId, since): Promise&lt;Transaction[]&gt;
+  fetchPositions(accountId): Promise&lt;Position[]&gt;
+  revoke(accountId): Promise&lt;void&gt;
+}</div>
+  <p>Three implementations, same interface, chosen by configuration:</p>
+  <ul>
+    <li><strong><code>FixtureProvider</code></strong> — serves the Rao household from <code>packages/fixtures</code>. Phase 1 and every test run. Deterministic.</li>
+    <li><strong><code>UploadProvider</code></strong> — parses uploaded statements and accepts manual entry. Ships in Phase 1 and remains permanently, because gold, property and unlisted holdings will never arrive over a feed.</li>
+    <li><strong><code>AAProvider</code></strong> — the real integration, added when the licence exists. No screen may depend on it.</li>
+  </ul>
+  <div class="box warn">
+    <span class="lbl">Consequence for I2 that must be handled, not hidden</span>
+    <p>"The past is read-only" is only defensible where the past came from a feed. A manually entered history is user-authored and must be marked <code>claimed</code>, remain editable, and be visually distinct from feed-derived history. Do not lock manual figures and call them evidence.</p>
+  </div>
+
+  <h2>11 · Seed fixtures — the Rao household</h2>
+  <p class="lede">The same data seeds development, drives the golden tests, and populates every screenshot. One fixture set, no alternatives.</p>
+  <h3>Members</h3>
+  <table>
+    <thead><tr><th>Member</th><th>Age</th><th>Relationship</th><th>Own holdings</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Ananya Rao</td><td>41</td><td>Primary</td><td>₹3,11,00,000</td><td>Household administrator; 81% ledger-verified</td></tr>
+      <tr><td>Manoj Rao</td><td>40</td><td>Husband</td><td>₹2,08,00,000</td><td>Co-owner on four joint holdings</td></tr>
+      <tr><td>Vasant Rao</td><td>71</td><td>Father</td><td>₹76,00,000</td><td>Fund folios only; pension income</td></tr>
+      <tr><td>Nirmala Rao</td><td>68</td><td>Mother</td><td>₹28,00,000</td><td>One direct holding</td></tr>
+      <tr><td>Priyanka Rao</td><td>7</td><td>Daughter</td><td rowspan="2">₹64,00,000 jointly</td><td>Minor; guardian folios and SSY; her record moves to her at 18, in 2037</td></tr>
+      <tr><td>Rohan Rao</td><td>10</td><td>Son</td><td>Minor; guardianship transfers 2034</td></tr>
+      <tr><td colspan="2"><strong>Joint (Ananya + Manoj)</strong></td><td></td><td><strong>₹3,24,00,000</strong></td><td>Four holdings, each split 1/2 + 1/2</td></tr>
+    </tbody>
+  </table>
+  <h3>Balance sheet</h3>
+  <table>
+    <thead><tr><th>Class</th><th>Value</th><th>Share</th><th>Verification</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Real estate</td><td>₹4,32,00,000</td><td>43%</td><td>claimed</td><td>Two flats: Pune (joint), Bengaluru (Ananya, pledged)</td></tr>
+      <tr><td>Equity — direct</td><td>₹2,31,00,000</td><td>23%</td><td>ledger</td><td>Six holdings across four owners</td></tr>
+      <tr><td>Funds</td><td>₹1,60,00,000</td><td>16%</td><td>ledger</td><td>Not transferable to a living person</td></tr>
+      <tr><td>Gold</td><td>₹1,36,00,000</td><td>13%</td><td>ledger</td><td>Four tranches, 1,214g, two under water</td></tr>
+      <tr><td>Cash and deposits</td><td>₹33,60,000</td><td>3%</td><td>ledger</td><td>Three accounts, one stale link</td></tr>
+      <tr><td>Crypto</td><td>₹18,40,000</td><td>2%</td><td>claimed</td><td>Still held; down 9.1% over twelve months</td></tr>
+      <tr><td><strong>Total assets</strong></td><td><strong>₹10,11,00,000</strong></td><td>100%</td><td>claimed</td><td>Weakest constituent governs (I8)</td></tr>
+    </tbody>
+  </table>
+  <h3>Liabilities</h3>
+  <p>Two money columns, and the difference between them matters. <strong>Original principal</strong> is stored and is the EMI basis. <strong>Outstanding</strong> is derived by <code>outstandingAt(l, today)</code> and is the balance-sheet figure; it is what sums to G2. The start dates are chosen so the derived column reconciles exactly.</p>
+  <table>
+    <thead><tr><th>Liability</th><th>Owner</th><th>Original principal</th><th>Started</th><th>Term</th><th>APR</th><th>EMI, derived</th><th>Outstanding, derived</th><th>Secured on</th></tr></thead>
+    <tbody>
+      <tr><td>Home loan · Whitefield</td><td>Ananya</td><td>₹1,21,11,311</td><td>48 mo ago</td><td>240 mo</td><td>8.40%</td><td>₹1,04,339</td><td>₹1,10,00,000</td><td>Bengaluru flat</td></tr>
+      <tr><td>Home loan · Pune</td><td>Ananya + Manoj</td><td>₹1,56,17,491</td><td>72 mo ago</td><td>240 mo</td><td>8.10%</td><td>₹1,31,605</td><td>₹1,32,00,000</td><td>Pune flat</td></tr>
+      <tr><td>Personal loan</td><td>Manoj</td><td>₹83,70,687</td><td>18 mo ago</td><td>84 mo</td><td>14.20%</td><td>₹1,57,793</td><td>₹72,00,000</td><td>Unsecured</td></tr>
+      <tr><td>Overdraft · Bajaj</td><td>Ananya + Manoj</td><td>₹50,00,000</td><td>—</td><td>—</td><td>15.80%</td><td>₹65,833</td><td>₹50,00,000</td><td>Interest only · no payoff date · amortises nothing</td></tr>
+      <tr><td><strong>Total</strong></td><td></td><td><strong>₹4,10,99,489</strong></td><td></td><td></td><td></td><td><strong>₹4,59,570</strong></td><td><strong>₹3,64,00,000</strong></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="box warn">
+    <span class="lbl">Monthly debt service is ₹4,59,570, not a round number someone chose</span>
+    <p>It falls out of the four loans' own terms. Any household income the fixture carries must be set against this figure, and the Monthly ledger must render it from <code>outstandingAt</code> rather than from a literal. If a designed screen shows a materially smaller debt-service total, that screen was drawn before the amortisation existed and is wrong.</p>
+    <p>The overdraft is the line to watch: ₹65,833 a month buys no principal reduction at all, which is ₹7,90,000 a year to stand still.</p>
+  </div>
+  <div class="box warn">
+    <span class="lbl">A fixture that is deliberately uncomfortable</span>
+    <p>This household's debt service is a large share of its income, and two of the four loans cost more than the portfolio's assumed growth. That is intentional: the fixtures must exercise the case where the honest answer is unwelcome. Do not "fix" the fixture to make screens look better — the screens must handle it.</p>
+  </div>
+
+  <h2>12 · Golden numbers</h2>
+  <p class="lede">The reconciliation suite in <code>tests/golden</code>. These assertions run on every commit. A change that breaks one is either a genuine model change — in which case update this table in the same commit — or a defect.</p>
+  <table>
+    <thead><tr><th style="width:8%">ID</th><th style="width:30%">Assertion</th><th>Expected</th></tr></thead>
+    <tbody>
+      <tr><td><code>G1</code></td><td>Total assets</td><td>₹10,11,00,000</td></tr>
+      <tr><td><code>G2</code></td><td>Total liabilities</td><td>₹3,64,00,000</td></tr>
+      <tr><td><code>G3</code></td><td>Net worth = G1 − G2</td><td>₹6,47,00,000</td></tr>
+      <tr><td><code>G4</code></td><td>Six class values sum to G1</td><td>exact</td></tr>
+      <tr><td><code>G5</code></td><td>Six member totals sum to G1, no joint double count (I1)</td><td>exact</td></tr>
+      <tr><td><code>G6</code></td><td>Ananya sole + joint whole + others' + blocked = G1 (§5.6)</td><td>₹1,29,60,000 + ₹3,24,00,000 + ₹2,16,00,000 + ₹3,41,40,000</td></tr>
+      <tr><td><code>G7</code></td><td>Ananya's giftable-alone total</td><td>₹1,29,60,000</td></tr>
+      <tr><td><code>G8</code></td><td>Her half of joint holdings</td><td>₹1,62,00,000</td></tr>
+      <tr><td><code>G9</code></td><td>Each attribution window's contributions sum to its total</td><td>exact, all four windows</td></tr>
+      <tr><td><code>G10</code></td><td>allocation + selection − fees = period total</td><td>exact, all four windows</td></tr>
+      <tr><td><code>G11</code></td><td>Projection's current-year column equals G1/G2/G3</td><td>exact</td></tr>
+      <tr><td><code>G12</code></td><td>Sum of <code>outstandingAt(l, today)</code> over liabilities = G2. Asserts the <em>derived</em> column, never <code>original_principal_paise</code>, whose sum is ₹4,10,99,489 and must never appear on a balance sheet.</td><td>₹3,64,00,000</td></tr>
+      <tr><td><code>G21</code></td><td>Monthly debt service = Σ EMI, from <code>outstandingAt</code>, including interest-only facilities at <code>P · i</code></td><td>₹4,59,570</td></tr>
+      <tr><td><code>G22</code></td><td>For every amortising liability with payments in progress, <code>outstandingAt(today) &lt; original_principal_paise</code></td><td>strict, all three</td></tr>
+      <tr><td><code>G13</code></td><td>Monthly expense categories sum to the month total; quarters sum to the year</td><td>exact</td></tr>
+      <tr><td><code>G14</code></td><td>Gold tranches: Σ quantity = 1,214g; two tranches show a loss</td><td>exact</td></tr>
+      <tr><td><code>G15</code></td><td>Every table's body rows have the header's cell count</td><td>all screens</td></tr>
+      <tr><td><code>G16</code></td><td><code>splitEvenly</code> output always sums to its input</td><td>property test, 10k cases</td></tr>
+      <tr><td><code>G17</code></td><td>No persona can be saved violating an integrity group (I4)</td><td>throws</td></tr>
+      <tr><td><code>G18</code></td><td>No code path promotes an intent to <code>confirmed</code> without a user action (I6)</td><td>static + runtime</td></tr>
+      <tr><td><code>G19</code></td><td>No module under <code>marketplace</code> imports from <code>consent</code> (I7)</td><td>import lint</td></tr>
+      <tr><td><code>G20</code></td><td>No stored column named <code>emi</code>, <code>outstanding</code>, <code>principal_paise</code>, <code>net_worth</code> or <code>total</code> (I3)</td><td>schema lint</td></tr>
+    </tbody>
+  </table>
+
+  <h2>13 · Phasing</h2>
+  <p class="lede">Ordered by data dependency, because every later phase computes off the ledger the earlier ones establish. Sized for two to three engineers working with agents. The dates are sequence, not commitment.</p>
+
+  <h4>Phase 0 · Foundations</h4>
+  <p>Repository layout, money package with <code>splitEvenly</code> property tests, Prisma schema through §4.1, <code>FixtureProvider</code> with the full Rao household, and golden tests G1–G5 and G16 passing against fixtures with no UI at all. <strong>Exit:</strong> the fixture reconciles; the invariants have tests before they have screens.</p>
+
+  <h4>Phase 1 · The ledger</h4>
+  <p>Net worth, Assets and liabilities, Household, Connections, Settings. <code>UploadProvider</code> and manual entry. <code>ledger.explain</code> so I2 is real from the first screen. <strong>Exit:</strong> a real family can enter their own wealth and see it by class and by member, with joint assets at share. G1–G5, G12, G15, G20.</p>
+
+  <h4>Phase 2 · Analysis</h4>
+  <p>Returns, Attribution, Trends and news. The attribution engine and the look-through. <strong>Exit:</strong> G9, G10. First demo where the product says something the family did not already know.</p>
+
+  <h4>Phase 3 · Planning</h4>
+  <p>Time series, Monthly ledger, Planning. The projection engine, amortisation, snapshots, intents. The heaviest phase and the one with the most defect risk, because it is where derived figures multiply. <strong>Exit:</strong> G11, G13, G18. A family can model a prepayment and save it.</p>
+
+  <h4>Phase 4 · Consent</h4>
+  <p>Peers, Investor profile, Financial resume, personas, the permission grid, the consent ledger. <strong>Exit:</strong> G17, G19. The differentiating phase; it depends on everything before it, which is why it is not first.</p>
+
+  <h4>Phase 5 · Transfer mechanics and Marketplace</h4>
+  <p>Will, Gift transfer, Gift rules, Inheritance, All listings, Credit, Advisors, listing details, Ask. <strong>Exit:</strong> G6, G7, G8, G14. Legal content needs a named review owner before this phase starts.</p>
+
+  <div class="box">
+    <span class="lbl">Definition of done, every phase</span>
+    <p>All named golden tests green · every screen's §9 universal requirements met · empty, loading, error and stale states built · acceptance criteria demonstrated against fixtures · no literal subtotal anywhere · the PRD updated where reality diverged from it.</p>
+  </div>
+
+  <h2>14 · Non-functional requirements</h2>
+  <table>
+    <thead><tr><th style="width:22%">Area</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td>Recompute latency</td><td>Editing one projection cell or rate recomputes 40 rows × 29 years and all crossovers in under 100 ms on a mid-range laptop. The engine is pure and callable client-side for this reason.</td></tr>
+      <tr><td>Page load</td><td>Any ledger screen renders server-side in under 800 ms at p95 with a 200-holding household.</td></tr>
+      <tr><td>Audit</td><td>Every read of another member's data writes an <code>access_event</code>. Every consent transition is append-only. Neither is deletable by any user action.</td></tr>
+      <tr><td>Retention</td><td>Revoking a grant stops access but retains the access history. Account disconnection stops the feed and retains derived history, marked as at its last sync. A member deletion request is a defined process, not a cascade delete.</td></tr>
+      <tr><td>Isolation</td><td>Postgres row-level security by member. A household roll-up is an explicit union of consented members, never an implicit query across the household.</td></tr>
+      <tr><td>Encryption</td><td>At rest and in transit throughout. Feed credentials and provider refs in a managed secret store, never in application tables.</td></tr>
+      <tr><td>Observability</td><td>Structured logs on every engine call with inputs hashed, so a disputed figure can be reproduced exactly.</td></tr>
+      <tr><td>Analytics</td><td>Event names and payloads defined per screen before build. No financial values in analytics payloads — counts, classes and screen names only. A single opt-out honoured everywhere.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>15 · Open decisions</h2>
+  <p class="lede">Each needs an owner and a date. None blocks Phase 0 or Phase 1.</p>
+  <table>
+    <thead><tr><th style="width:26%">Decision</th><th style="width:44%">Why it matters</th><th>Needed by</th></tr></thead>
+    <tbody>
+      <tr><td>Account Aggregator route</td><td>Licensing lead time is months. The interface keeps both paths open, but the commercial decision gates Phase 2 usefulness for real families.</td><td>Start of Phase 2</td></tr>
+      <tr><td>Regulatory posture</td><td>Whether any screen constitutes investment advice under SEBI's adviser regulations. The current design deliberately avoids it; that has to stay true as features are added.</td><td>Before Phase 4</td></tr>
+      <tr><td>Legal content ownership</td><td>Gift, will and inheritance rules need a named reviewer and a review cadence. Rates and thresholds live as data with review dates, not as copy.</td><td>Before Phase 5</td></tr>
+      <tr><td>Stack confirmation</td><td>§3 is a recommendation, not a decision. Confirm or override, then record it here.</td><td>Before Phase 0</td></tr>
+      <tr><td>Multi-household members</td><td>A member belonging to two households — an adult child with their own family — is not modelled. It will be asked for.</td><td>Before Phase 4</td></tr>
+      <tr><td>Non-INR holdings</td><td>The 2019 Dubai gold tranche hints at this. Currency is on <code>household</code> today; a second currency changes every aggregate.</td><td>Post-v1</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="rule">
+  <p class="foot" style="margin-top:8pt">Vittavaan · product requirements v1.0 · 17 September 2026. Figures reconciled against the canonical ledger. Update this document in the same commit as any change that alters a golden number.</p>
+
+</doc-page>
+
+<script src="./doc-page.js"></script>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}"></script>
+</body>
+</html>
